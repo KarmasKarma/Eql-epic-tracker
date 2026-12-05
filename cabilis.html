@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EQL Cabilis Class Quests — EverQuest Legends Pseudo-Epic Tracker</title>
+<meta name="description" content="Free EverQuest Legends Cabilis class quest tracker: check off the items you have for all 6 pseudo-Epic quests — Pride of the Legion, Greenmist, Whistling Fists, Skyiron Cudgel of the Ancients, Demi-Lich Skullcap, Claw of the Spiritual Elder.">
+<meta name="keywords" content="EverQuest Legends, EQL, Cabilis, pseudo-Epic, class quest checklist, Pride of the Legion, Greenmist, Whistling Fists">
+<meta property="og:title" content="EQL Cabilis Class Quests — EverQuest Legends Pseudo-Epic Tracker">
+<meta property="og:description" content="Free EverQuest Legends Cabilis class quest tracker: check off the items you have for all 6 pseudo-Epic quests, divided by zone.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://karmaskarma.github.io/Eql-epic-tracker/cabilis.html">
+<link rel="canonical" href="https://karmaskarma.github.io/Eql-epic-tracker/cabilis.html">
+<link rel="stylesheet" href="css/style.css">
+
+</head>
+<body>
+<header><div class="wrap" style="padding-bottom:4px">
+<h1>🗡️ EQL Cabilis Class Quests</h1>
+<p class="sub">EverQuest Legends — keep-list and progress tracker for the 6 Cabilis class quests, the "pseudo-Epics". Plain HTML/CSS/JavaScript, no server needed. Progress saves in your browser.</p>
+<p class="sub" style="margin-top:6px">← <a href="index.html">Back to the Epic 1.0 Tracker</a></p>
+</div></header>
+<div class="wrap">
+<div class="banner">⚠️ <strong>These quests launch with Rulers of Kunark, December 8.</strong> This list is community-reported and <strong>not yet verified in game</strong> — treat every item as a candidate, not a guarantee. Anything the guides do not cover is marked as a gap on this page, not guessed.</div>
+<div class="stats" id="stats"></div>
+
+<div class="controls">
+<h2>Find what you need</h2>
+<input type="search" id="search" placeholder="Search item name, quest reward, zone, or NPC… (e.g. Greenmist, Kaesora)" oninput="render()">
+<div class="chips" id="chips"></div>
+<div class="modebtns">
+<button onclick="clearFilters()">Show all classes</button>
+<button onclick="exportProgress()">⬇ Export progress (JSON)</button>
+<button onclick="document.getElementById('progFile').click()">⬆ Import progress</button>
+<input type="file" id="progFile" accept=".json" style="display:none" onchange="importProgress(this)">
+<button onclick="resetProgress()" style="border-color:var(--red);color:var(--red)">Reset all progress</button>
+</div>
+</div>
+
+<div class="tabs">
+<button id="tabQuest" class="active" onclick="setView('quest')">By Quest</button>
+<button id="tabZone" onclick="setView('zone')">By Zone — what to keep</button>
+<button id="tabSteps" onclick="setView('steps')">Quest Steps</button>
+</div>
+<div id="viewQuest"></div>
+<div id="viewZone" style="display:none"></div>
+<div id="viewSteps" style="display:none"></div>
+
+<h2 style="margin-top:30px">Getting started</h2>
+<div class="banner">Each quest line begins at your class's guild hall in <strong>Cabilis</strong>, and most adventurers will need to complete a <strong>penance quest</strong> before the guild will take them on. The quests are tied to your <strong>class, not your race</strong> — any Warrior, Shadow Knight, Monk, Shaman, Necromancer or Beastlord can take them on, though non-Iksars should expect extra faction work first. The quests start at a very low level and grow with you across almost the entire level range.</div>
+<p class="sub" style="margin-top:24px">Data: EQL wiki and classic-EQ quest guides (community-reported, generated 2026-12-05). Sources are linked per item and per step. Progress is stored only in this browser (localStorage) — export it to move it to another device.</p>
+<section style="margin-top:30px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px">
+<h2 style="margin:0 0 8px;font-size:17px;color:var(--gold)">About this tracker</h2>
+<p style="color:var(--muted);margin:0 0 10px">This is a free checklist for the 6 Cabilis class quests in EverQuest Legends — the long quest lines from the guilds of Cabilis that players nicknamed "pseudo-Epics" because they are about as long and demanding as an Epic itself. In the original EverQuest most of them didn't arrive until well after Kunark; in EverQuest Legends they're here at launch. Items are divided by zone, so you can see what you have, what you still need, and where to get it.</p>
+<p style="color:var(--muted);margin:0 0 6px">The 6 Cabilis class quests covered:</p>
+<ul style="color:var(--muted);margin:0 0 10px;padding-left:20px">
+<li>Warrior — Pride of the Legion</li>
+<li>Shadow Knight — Greenmist</li>
+<li>Monk — Whistling Fists</li>
+<li>Shaman — Skyiron Cudgel of the Ancients</li>
+<li>Necromancer — Demi-Lich Skullcap</li>
+<li>Beastlord — Claw of the Spiritual Elder</li>
+</ul>
+<p style="color:var(--muted);margin:0 0 10px">The quest data is community-reported and not yet verified in game. Steps and items the guides do not cover are marked as gaps on this page — they are not guessed.</p>
+<p style="color:var(--muted);margin:0">Found a mistake, a missing item, or a wrong zone? <a href="mailto:louiecorrections@yahoo.com?subject=EQL%20Cabilis%20Tracker%20feedback">Email feedback about this tracker</a> · <a href="index.html">Epic 1.0 Tracker</a> · <a href="https://www.everquestlegends.com/news/eql-kunark-cabilis-class-quests" target="_blank" rel="noopener">Official announcement: The Trials of Cabilis</a></p>
+</section>
+</div>
+<script src="js/cabilis-data.js"></script>
+<script src="js/cabilis.js"></script>
+</body>
+</html>
