@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://karmaskarma.github.io/eql-epic-tracker/sitemap.xml
+Sitemap: https://karmaskarma.github.io/Eql-epic-tracker/sitemap.xml
