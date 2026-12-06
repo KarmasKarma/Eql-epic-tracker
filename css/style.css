@@ -76,6 +76,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 details.stepbox{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px 14px;margin:8px 0}
 summary{cursor:pointer;font-weight:700}
 .check{width:28px;height:28px;accent-color:var(--violet);cursor:pointer}
+tr.curstep{background:rgba(167,139,250,.14)}
 .tablewrap{overflow-x:auto}
 @media(max-width:640px){
 h1{font-size:22px}
