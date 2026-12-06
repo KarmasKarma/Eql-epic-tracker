@@ -26,8 +26,8 @@
 <div class="controls">
 <h2>1. Choose your mode</h2>
 <div class="modebtns">
-<button id="modePre" onclick="setMode('pre')">Pre-Kunark only (152 items)</button>
-<button id="modeBoth" onclick="setMode('both')">Classic + Kunark (167 items)</button>
+<button id="modePre" onclick="setMode('pre')">Pre-Kunark only (152 rows · 167 pieces)</button>
+<button id="modeBoth" onclick="setMode('both')">Classic + Kunark (167 rows · 187 pieces)</button>
 </div>
 <p class="sub" style="margin:4px 0 0">Both modes share <strong>one checklist</strong>.</p>
 <h2 style="margin-top:16px">2. Import your inventory (optional)</h2>
@@ -68,7 +68,7 @@
 <div class="banner red"><strong>⚠️ Install it the safe way:</strong>
 <ol class="stepsnum">
 <li><strong>Close EQL completely first.</strong> The game overwrites this file when you log out.</li>
-<li><strong>Back up your old LF file</strong> (button below).</li>
+<li><strong>Back up your old LF file</strong> — the backup button in Step 1 above turns on once you've uploaded your file.</li>
 <li>Copy the new <code>LF_… .ini</code> into your EverQuest Legends <code>userdata</code> folder, replacing the old one.</li>
 <li>Log in and check your filters with <code>/advloot</code>.</li>
 <li>Later, re-upload your LF file + a fresh inventory to teach the tool new item IDs.</li>
@@ -80,7 +80,7 @@
 <p style="margin:10px 0 4px"><strong>Your current filter file</strong> (<code>userdata/LF_&lt;Char&gt;_&lt;city&gt;.ini</code>):</p>
 <input type="file" id="lfFile" accept=".ini,.txt">
 <p id="lfMsg" style="color:var(--cyan);min-height:20px;margin:6px 0 0"></p>
-<div class="modebtns"><button id="lfBackupBtn" onclick="downloadLFBackup()" style="display:none">⬇ Download backup of my uploaded LF file</button></div>
+<div class="modebtns"><button id="lfBackupBtn" onclick="downloadLFBackup()" disabled>⬇ Download backup of my uploaded LF file</button></div>
 <p style="margin:12px 0 4px"><strong>Your inventory</strong> (also fills in character / city names from the file name):</p>
 <input type="file" id="forgeInvFile" accept=".txt,.csv">
 <p id="forgeInvMsg" style="color:var(--cyan);min-height:20px;margin:6px 0 0"></p>
@@ -105,7 +105,7 @@
 <div class="stats" id="forgeStats"></div>
 <div class="modebtns">
 <button id="forgeDlBtn" onclick="downloadForge()">⬇ Download new LF file</button>
-<button onclick="copyForge()">Copy file contents</button>
+<button id="forgeCopyBtn" onclick="copyForge()">Copy file contents</button>
 </div>
 <p class="sub" id="forgeFileName"></p>
 <div id="forgePreview"></div>

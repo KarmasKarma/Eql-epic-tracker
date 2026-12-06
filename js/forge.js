@@ -21,7 +21,7 @@ function parseLF(text,name){
  const m=String(name||'').match(/^LF_(.+?)_(.+)\.ini$/i);if(m){if(!forge.char)forge.char=m[1];if(!forge.city)forge.city=m[2]}
  forgeSave();
  document.getElementById('lfMsg').textContent=`✅ LF file loaded: ${entries.length} filter entr${entries.length===1?'y':'ies'} read, item IDs learned.${bad?` ${bad} line(s) skipped (didn't parse).`:''}`;
- const bb=document.getElementById('lfBackupBtn');if(bb)bb.style.display='';
+ const bb=document.getElementById('lfBackupBtn');if(bb)bb.disabled=false;
  render()}
 function downloadLFBackup(){if(!forge.lfText){alert('Upload your current LF file first.');return}
  const blob=new Blob([forge.lfText],{type:'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(forge.lfName||'LF_backup.ini').replace(/\.ini$/i,'')+'-BACKUP.ini';a.click();URL.revokeObjectURL(a.href)}
@@ -31,7 +31,7 @@ function syncForgeInputs(){const c=document.getElementById('forgeChar'),t=docume
  if(forge.rule){const r=document.querySelector('input[name="forgeRule"][value="'+forge.rule+'"]');if(r&&!r.checked)r.checked=true}
  const ko=document.getElementById('forgeKeepOther');if(ko&&typeof forge.keepOther==='boolean'&&ko.checked!==forge.keepOther)ko.checked=forge.keepOther;
  const mo=document.getElementById('forgeMotes');if(mo&&typeof forge.motes==='boolean'&&mo.checked!==forge.motes)mo.checked=forge.motes;
- if(forge.lfEntries.length){const lm=document.getElementById('lfMsg');if(lm&&!lm.textContent)lm.textContent=`✅ LF file from last time: ${forge.lfEntries.length} entries remembered in this browser.`;const bb=document.getElementById('lfBackupBtn');if(bb&&forge.lfText)bb.style.display=''}}
+ if(forge.lfEntries.length){const lm=document.getElementById('lfMsg');if(lm&&!lm.textContent)lm.textContent=`✅ LF file from last time: ${forge.lfEntries.length} entries remembered in this browser.`;const bb=document.getElementById('lfBackupBtn');if(bb&&forge.lfText)bb.disabled=false}}
 function computeForge(){
  const rule=forgeRule(),keepOther=document.getElementById('forgeKeepOther').checked,motesOn=document.getElementById('forgeMotes').checked;
  const items=modeItems(),byName={};
@@ -67,8 +67,9 @@ function renderForge(){
  const pill=f=>f===1?'<span class="pill loot">1 · Loot</span>':f===3?'<span class="pill store">3 · Store</span>':f===2?'<span class="pill store">2 · Merge</span>':f===4?'<span class="pill sell">4 · Sell ⚠️ kept by your choice</span>':'<span class="pill none">'+f+'</span>';
  document.getElementById('forgePreview').innerHTML=c.all.length?`<div class="tablewrap"><table><thead><tr><th>Item</th><th>For</th><th>Filter in new file</th><th>Item ID</th></tr></thead><tbody>${c.all.map(e=>`<tr><td><b>${esc(e.name)}</b><br><small style="color:var(--muted)">${esc(e.kind)}</small></td><td>${esc(e.classes)}</td><td>${pill(e.fid)}</td><td>${e.id}</td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">The new file will contain <strong>no filter entries</strong> — everything is manual in the loot window. That is exactly right for Clean slate, or if no item IDs are known yet.</p>';
  document.getElementById('forgeMissing').innerHTML=(c.rule!=='C'&&c.missing.length)?`<h3 style="margin:18px 0 6px;color:var(--gold)">Still need an ID (${c.missing.length}) — left out of the file</h3><p class="sub"><strong>Fix, per item:</strong> in game, drag the item into the AdvLoot filters once (or set a filter on it from the loot window when it drops). The game writes its real ID into your LF file. Then re-upload that LF file here and the Forge learns it for good.</p><div class="tablewrap"><table><thead><tr><th>Item</th><th>For</th><th>Zone(s)</th><th>Have</th></tr></thead><tbody>${c.missing.map(m=>`<tr><td><b>${esc(m.name)}</b></td><td>${[...new Set(m.rows.map(r=>r.class))].join(', ')}</td><td>${esc([...new Set(m.rows.map(r=>r.zone))].join('; '))}</td><td>${m.rows.map(r=>getHave(r)+'/'+r.need).join(', ')}</td></tr>`).join('')}</tbody></table></div>`:'';
- document.getElementById('forgeText').value=forgeText(c)}
-function downloadForge(){const c=computeForge();const blob=new Blob([forgeText(c)],{type:'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=forgeFileName();a.click();URL.revokeObjectURL(a.href)}
+ document.getElementById('forgeText').value=forgeText(c);
+ const dl=document.getElementById('forgeDlBtn'),cp=document.getElementById('forgeCopyBtn');const empty=c.rule!=='C'&&!c.all.length;if(dl){dl.disabled=empty;dl.title=empty?'Nothing to download yet — upload your LF file / inventory in Step 1 so the Forge learns item IDs':''}if(cp){cp.disabled=empty;cp.title=empty?'Nothing to copy yet — upload your LF file / inventory in Step 1 so the Forge learns item IDs':''}}
+function downloadForge(){const c=computeForge();if(c.rule!=='C'&&!c.all.length){alert('Nothing to download yet — no item IDs are known, so the file would be empty. Upload your current LF file and/or inventory above first (Step 1), then download.');return}const blob=new Blob([forgeText(c)],{type:'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=forgeFileName();a.click();URL.revokeObjectURL(a.href)}
 function copyForge(){const t=document.getElementById('forgeText');t.select();if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.value).then(()=>alert('File contents copied. Paste them into a text file named '+forgeFileName()))}else{document.execCommand('copy');alert('File contents copied.')}}
 document.getElementById('lfFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>parseLF(String(r.result||''),f.name);r.readAsText(f);e.target.value=''});
 document.getElementById('forgeInvFile').addEventListener('change',e=>{if(e.target.files[0])readInvFile(e.target.files[0]);e.target.value=''});

@@ -17,8 +17,8 @@ function toggleItem(id,need){const it=ITEMS.find(x=>x.id===id);setHave(id,need,g
 function itemRow(it,showClass){
  const hv=getHave(it),done=hv>=it.need;
  const ctl=it.need>1?`<span class="stepper"><button onclick="setHave(${it.id},${it.need},${hv-1})">−</button><b>${hv}/${it.need}</b><button onclick="setHave(${it.id},${it.need},${hv+1})">+</button></span>`:`<input type="checkbox" class="check" ${done?'checked':''} onchange="toggleItem(${it.id},${it.need})">`;
- return `<tr class="${done?'done':''}"><td>${ctl}</td><td class="iname"><b>${esc(it.item)}</b>${showClass?`<br><span class="badge">${esc(it.class)} — ${esc(epicOf[it.class]?epicOf[it.class].className:'')}</span>`:''}${it.use?`<br><small style="color:var(--muted)">${esc(it.use)}</small>`:''}</td><td>${esc(it.zone)}<br><span class="badge ${it.era}">${it.era==='kunark'?'Kunark':it.era==='various'?'Various':'Classic'}</span></td><td>${esc(it.npc||'')}</td><td>${esc(it.method||'')}${it.waypoint?`<br><small>${esc(it.waypoint)}</small>`:''}</td><td>${esc(it.evidence||'')}${it.source?`<br><a href="${esc(it.source)}" target="_blank" rel="noopener">source</a>`:''}</td></tr>`}
-const THEAD=`<div class="tablewrap"><table><thead><tr><th>Have</th><th>Item</th><th>Zone</th><th>Source / NPC</th><th>Method</th><th>Evidence</th></tr></thead><tbody>`;
+ return `<tr class="${done?'done':''}"><td>${ctl}</td><td class="iname"><b>${esc(it.item)}</b>${showClass?`<br><span class="badge">${esc(it.class)} — ${esc(epicOf[it.class]?epicOf[it.class].className:'')}</span>`:''}${it.use?`<br><small style="color:var(--muted)">${esc(it.use)}</small>`:''}</td><td>${it.zone==='Various'?'Various zones':esc(it.zone)+(it.era==='various'?'':`<br><span class="badge ${it.era}">${it.era==='kunark'?'Kunark':'Classic'}</span>`)}</td><td>${esc(it.npc||'')}</td><td>${esc(it.method||'')}${it.waypoint?`<br><small>${esc(it.waypoint)}</small>`:''}</td><td>${esc(it.evidence||'')}${it.source?`<br><a href="${esc(it.source)}" target="_blank" rel="noopener">source</a>`:''}</td></tr>`}
+const THEAD=`<div class="tablewrap"><table><thead><tr><th>Have</th><th>Item</th><th>Zone</th><th>Source / NPC</th><th>Method</th><th>Evidence — how we know</th></tr></thead><tbody>`;
 function render(){
  document.getElementById('modePre').classList.toggle('active',mode==='pre');
  document.getElementById('modeBoth').classList.toggle('active',mode==='both');
@@ -35,7 +35,7 @@ function render(){
  let completed=0,near=0,gotAll=0,needAll=0;
  EPICS.forEach(e=>{const p=epicProgress(e.class,items);if(!p)return;gotAll+=p.got;needAll+=p.need;if(p.pct===100)completed++;else if(p.pct>=75)near++});
  document.getElementById('stats').innerHTML=
-  `<div class="stat"><b>16</b><span>Epics</span></div><div class="stat"><b>${items.length}</b><span>Items in this mode</span></div><div class="stat"><b>${uniq}</b><span>Unique items (this mode)</span></div><div class="stat"><b>${zones}</b><span>Zones (this mode)</span></div><div class="stat"><b>${needAll?Math.round(gotAll/needAll*100):0}%</b><span>Overall — ${gotAll}/${needAll}</span></div><div class="stat"><b>${near}</b><span>Near completion (75%+)</span></div><div class="stat"><b>${completed}</b><span>Epics completed</span></div>`;
+  `<div class="stat"><b>16</b><span>Epics</span></div><div class="stat"><b>${items.length}</b><span>Item rows in this mode</span></div><div class="stat"><b>${uniq}</b><span>Unique items (this mode)</span></div><div class="stat"><b>${zones}</b><span>Zones (this mode)</span></div><div class="stat"><b>${needAll?Math.round(gotAll/needAll*100):0}%</b><span>Overall — ${gotAll}/${needAll} pieces</span></div><div class="stat"><b>${near}</b><span>Near completion (75%+)</span></div><div class="stat"><b>${completed}</b><span>Epics completed</span></div>`;
  // chips
  document.getElementById('chips').innerHTML=EPICS.map(e=>`<button class="chip ${selClasses.has(e.class)?'active':''}" onclick="toggleClass('${e.class}')">${e.class} — ${esc(e.className)}</button>`).join('');
  renderEpics(items,q); renderZones(items,q); renderSteps(q); renderLuclin();
@@ -51,7 +51,7 @@ function renderEpics(items,q){
   if((q||selClasses.size)&&!rows.length)return;
   const p=epicProgress(e.class,items);
   html+=`<div class="card"><h3>${esc(e.className)} <span style="color:var(--muted)">(${e.class})</span> — <span class="reward">${esc(e.reward)}</span></h3>
-  <div class="sub">${p?p.got+' of '+p.need+' collected · '+p.rows+' items':''} ${e.guide?`· <a href="${esc(e.guide)}" target="_blank" rel="noopener">quest guide</a>`:''}</div>
+  <div class="sub">${p?p.got+' of '+p.need+' pieces collected · '+p.rows+' item rows':''} ${e.guide?`· <a href="${esc(e.guide)}" target="_blank" rel="noopener">quest guide</a>`:''}</div>
   <div class="bar"><i style="width:${p?p.pct:0}%"></i></div>${THEAD}${rows.map(it=>itemRow(it,false)).join('')}</tbody></table></div></div>`});
  document.getElementById('viewEpic').innerHTML=html||'<p class="sub">No items match that search/filter.</p>'}
 function renderZones(items,q){
@@ -61,13 +61,13 @@ function renderZones(items,q){
  const zinfo={}; (DATA.zones||[]).forEach(z=>zinfo[z.zone]=z.era);
  let html='<p class="sub">Pick a zone — this is your keep-list for that zone. If it drops here and it is on this list, keep it.</p><div class="zonelist">';
  names.forEach(z=>{const rows=byZone[z];const got=rows.filter(i=>getHave(i)>=i.need).length;const era=zinfo[z]||rows[0].era;
-  html+=`<button class="${z===selZone?'active':''}" onclick="selZone='${esc(z).replace(/'/g,"\\'")}';render()">${esc(z)} <span class="badge ${era}">${era==='kunark'?'Kunark':era==='various'?'Various':'Classic'}</span> ${got}/${rows.length}</button>`});
+  html+=`<button class="${z===selZone?'active':''}" onclick="selZone='${esc(z).replace(/'/g,"\\'")}';render()">${z==='Various'?'Various zones':esc(z)} <span class="badge ${era}">${era==='kunark'?'Kunark':era==='various'?'Multiple zones':'Classic'}</span> ${got}/${rows.length}</button>`});
  html+='</div>';
  if(selZone){const rows=byZone[selZone].filter(i=>matches(i,q)&&( !selClasses.size||selClasses.has(i.class)));
-  html+=`<div class="card"><h3>${esc(selZone)} — keep list</h3>${THEAD}${rows.map(it=>itemRow(it,true)).join('')}</tbody></table></div></div>`}
+  html+=`<div class="card"><h3>${selZone==='Various'?'Various zones':esc(selZone)} — keep list</h3>${THEAD}${rows.map(it=>itemRow(it,true)).join('')}</tbody></table></div></div>`}
  document.getElementById('viewZone').innerHTML=html}
 function renderSteps(q){
- let html='<p class="sub">Per-class quest steps from the source file. Steps are <strong>partial / unverified</strong> — several classes only have summary steps, so always check the linked guide.</p>';
+ let html='<p class="sub">Per-class quest steps from the source file. Steps are <strong>partial / unverified</strong> — several classes only have summary steps, so always check the linked guide. Thinnest in the source file: Bard and Warrior have just 1 step each; Berserker, Cleric, Enchanter and Shaman have 2.</p>';
  EPICS.forEach(e=>{if(selClasses.size&&!selClasses.has(e.class))return;const steps=(DATA.steps||[]).filter(s=>s.class===e.class);if(!steps.length)return;
   html+=`<details class="stepbox"><summary>${esc(e.className)} (${e.class}) — ${esc(e.reward)} · ${steps.length} step(s)</summary><div class="tablewrap"><table><thead><tr><th>#</th><th>Action</th><th>Hand in</th><th>NPC</th><th>Receive</th><th>Caution</th></tr></thead><tbody>${steps.map(s=>`<tr><td>${s.step}</td><td>${esc(s.action)}</td><td>${esc(s.handIn)}</td><td>${esc(s.npc)}</td><td>${esc(s.receive)}</td><td>${esc(s.caution||'')}${s.source?` <a href="${esc(s.source)}" target="_blank" rel="noopener">source</a>`:''}</td></tr>`).join('')}</tbody></table></div></details>`});
  document.getElementById('viewSteps').innerHTML=html}

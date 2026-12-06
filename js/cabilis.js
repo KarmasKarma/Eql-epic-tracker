@@ -19,8 +19,8 @@ function itemRow(it,showClass){
  const hv=getHave(it),done=hv>=it.need;
  const ctl=it.need>1?`<span class="stepper"><button onclick="setHave(${it.id},${it.need},${hv-1})">−</button><b>${hv}/${it.need}</b><button onclick="setHave(${it.id},${it.need},${hv+1})">+</button></span>`:`<input type="checkbox" class="check" ${done?'checked':''} onchange="toggleItem(${it.id},${it.need})">`;
  const era=it.era||'kunark';
- return `<tr class="${done?'done':''}"><td>${ctl}</td><td class="iname"><b>${esc(it.item)}</b>${showClass?`<br><span class="badge">${esc(it.class)} — ${esc(questOf[it.class]?questOf[it.class].className:'')}</span>`:''}${it.use?`<br><small style="color:var(--muted)">${esc(it.use)}</small>`:''}</td><td>${esc(it.zone)}${era?`<br><span class="badge ${era}">${era==='kunark'?'Kunark':era==='various'?'Various':'Classic'}</span>`:''}</td><td>${esc(it.npc||'')}</td><td>${esc(it.method||'')}${it.waypoint?`<br><small>${esc(it.waypoint)}</small>`:''}</td><td>${esc(it.evidence||'')}${it.source?`<br><a href="${esc(it.source)}" target="_blank" rel="noopener">source</a>`:''}</td></tr>`}
-const THEAD=`<div class="tablewrap"><table><thead><tr><th>Have</th><th>Item</th><th>Zone</th><th>Source / NPC</th><th>Method</th><th>Evidence</th></tr></thead><tbody>`;
+ return `<tr class="${done?'done':''}"><td>${ctl}</td><td class="iname"><b>${esc(it.item)}</b>${showClass?`<br><span class="badge">${esc(it.class)} — ${esc(questOf[it.class]?questOf[it.class].className:'')}</span>`:''}${it.use?`<br><small style="color:var(--muted)">${esc(it.use)}</small>`:''}</td><td>${it.zone==='Various'?'Various zones':esc(it.zone)+(era&&era!=='various'?`<br><span class="badge ${era}">${era==='kunark'?'Kunark':'Classic'}</span>`:'')}</td><td>${esc(it.npc||'')}</td><td>${esc(it.method||'')}${it.waypoint?`<br><small>${esc(it.waypoint)}</small>`:''}</td><td>${esc(it.evidence||'')}${it.source?`<br><a href="${esc(it.source)}" target="_blank" rel="noopener">source</a>`:''}</td></tr>`}
+const THEAD=`<div class="tablewrap"><table><thead><tr><th>Have</th><th>Item</th><th>Zone</th><th>Source / NPC</th><th>Method</th><th>Evidence — how we know</th></tr></thead><tbody>`;
 function render(){
  ['Quest','Zone','Steps'].forEach(t=>document.getElementById('tab'+t).classList.toggle('active',view===t.toLowerCase()));
  document.getElementById('viewQuest').style.display=view==='quest'?'':'none';
@@ -33,7 +33,7 @@ function render(){
  let completed=0,near=0,gotAll=0,needAll=0;
  QUESTS.forEach(e=>{const p=questProgress(e.class);if(!p)return;gotAll+=p.got;needAll+=p.need;if(p.pct===100)completed++;else if(p.pct>=75)near++});
  document.getElementById('stats').innerHTML=
-  `<div class="stat"><b>6</b><span>Class quests</span></div><div class="stat"><b>${ITEMS.length}</b><span>Checklist items</span></div><div class="stat"><b>${uniq}</b><span>Unique items</span></div><div class="stat"><b>${zones}</b><span>Zones</span></div><div class="stat"><b>${needAll?Math.round(gotAll/needAll*100):0}%</b><span>Overall — ${gotAll}/${needAll}</span></div><div class="stat"><b>${near}</b><span>Near completion (75%+)</span></div><div class="stat"><b>${completed}</b><span>Quests completed</span></div>`;
+  `<div class="stat"><b>6</b><span>Class quests</span></div><div class="stat"><b>${ITEMS.length}</b><span>Item rows</span></div><div class="stat"><b>${uniq}</b><span>Unique items</span></div><div class="stat"><b>${zones}</b><span>Zones</span></div><div class="stat"><b>${needAll?Math.round(gotAll/needAll*100):0}%</b><span>Overall — ${gotAll}/${needAll} pieces</span></div><div class="stat"><b>${near}</b><span>Near completion (75%+)</span></div><div class="stat"><b>${completed}</b><span>Quests completed</span></div>`;
  // chips
  document.getElementById('chips').innerHTML=QUESTS.map(e=>`<button class="chip ${selClasses.has(e.class)?'active':''}" onclick="toggleClass('${e.class}')">${e.class} — ${esc(e.className)}</button>`).join('');
  renderQuests(q); renderZones(q); renderSteps(q);
@@ -57,7 +57,7 @@ function renderZones(q){
  if(!selZone||!byZone[selZone])selZone=names[0]||'';
  let html='<p class="sub">Pick a zone — this is your keep-list for that zone. If it drops here and it is on this list, keep it.</p><div class="zonelist">';
  names.forEach(z=>{const rows=byZone[z];const got=rows.filter(i=>getHave(i)>=i.need).length;const era=rows[0].era||'kunark';
-  html+=`<button class="${z===selZone?'active':''}" onclick="selZone='${esc(z).replace(/'/g,"\\'")}';render()">${esc(z)} <span class="badge ${era}">${era==='kunark'?'Kunark':era==='various'?'Various':'Classic'}</span> ${got}/${rows.length}</button>`});
+  html+=`<button class="${z===selZone?'active':''}" onclick="selZone='${esc(z).replace(/'/g,"\\'")}';render()">${z==='Various'?'Various zones':esc(z)} <span class="badge ${era}">${era==='kunark'?'Kunark':era==='various'?'Multiple zones':'Classic'}</span> ${got}/${rows.length}</button>`});
  html+='</div>';
  if(selZone){const rows=byZone[selZone].filter(i=>matches(i,q)&&( !selClasses.size||selClasses.has(i.class)));
   html+=`<div class="card"><h3>${esc(selZone)} — keep list</h3>${THEAD}${rows.map(it=>itemRow(it,true)).join('')}</tbody></table></div></div>`}

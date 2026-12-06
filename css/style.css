@@ -27,8 +27,8 @@ h2{font-weight:800;letter-spacing:.01em}
 .stat span{font-size:12px;color:var(--muted)}
 .controls{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:14px 0}
 .controls h2{margin:0 0 8px;font-size:17px}
-/* Sticky find bar: search + class chips + view tabs stick to the top on desktop. */
-.findbar{position:sticky;top:0;z-index:40;background:var(--bg);padding:10px 0 12px;border-bottom:1px solid var(--line);margin:14px 0}
+/* Find bar: search + class chips + view tabs. NOT sticky — the pinned bar ate ~1/4 of a phone screen and clipped headings/rows while scrolling. */
+.findbar{position:static;background:var(--bg);padding:10px 0 12px;border-bottom:1px solid var(--line);margin:14px 0}
 .findbar h2{margin:0 0 8px;font-size:17px}
 .modebtns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 button{cursor:pointer;border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:8px;padding:8px 14px;font-size:14px;min-height:44px}
@@ -67,7 +67,8 @@ th{color:var(--muted);font-weight:600}
 tr.done td{color:var(--muted)}
 tr.done .iname{text-decoration:line-through}
 .stepper{display:flex;align-items:center;gap:4px;white-space:nowrap}
-.stepper button{padding:2px 9px;font-size:15px;min-height:32px}
+.stepper button{padding:8px 14px;font-size:18px;min-height:44px;min-width:44px}
+button:disabled{opacity:.45;cursor:not-allowed}
 .badge{display:inline-block;padding:1px 8px;border-radius:12px;font-size:11px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
 .badge.kunark{border-color:var(--cyan);color:var(--cyan)}
 .badge.classic{border-color:var(--violet);color:#c9b8fb}
