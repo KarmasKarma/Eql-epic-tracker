@@ -89,3 +89,14 @@ body{padding-bottom:76px}
 /* Bottom tab bar in the thumb zone on phones. */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;margin:0;border-radius:0;border-left:0;border-right:0;border-bottom:0;box-shadow:0 -4px 20px rgba(0,0,0,.55)}
 }
+
+/* Progress tab redesign (Dec 6): dropdown class picker, epic header + slider,
+   item-jump box, per-step Sets column. */
+.progpick{margin:12px 0 4px}
+.progpick select{font-size:16px;padding:10px 12px;min-height:44px;max-width:100%}
+.epichead{background:var(--card2);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin:12px 0}
+.epichead h4{font-size:16px}
+.jumpbox{background:var(--card2);border:1px solid var(--line);border-radius:var(--radius);padding:10px 14px;margin:12px 0}
+.jumpbox select{font-size:15px;padding:8px 10px;min-height:44px;max-width:100%;margin:6px 0}
+td.sets{text-align:center;font-weight:700;font-size:16px;min-width:44px}
+@media(max-width:640px){.epichead img{width:40px;height:40px}}
