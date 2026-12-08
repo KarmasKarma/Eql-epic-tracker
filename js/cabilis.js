@@ -5,7 +5,7 @@
    "pseudo-Epic" quest lines. */
 const LS='eql-cabilis-progress-v1';
 let have={}; try{have=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){have={}}
-let view='quest', selZone='', selClasses=new Set();
+let view=location.hash==='#zones'?'zone':'quest', selZone='', selClasses=new Set();
 const QUESTS=CABILIS.quests;
 const ITEMS=CABILIS.items;
 const questOf={}; QUESTS.forEach(q=>questOf[q.class]=q);
@@ -22,6 +22,7 @@ function itemRow(it,showClass){
  return `<tr class="${done?'done':''}"><td>${ctl}</td><td class="iname"><b>${esc(it.item)}</b>${showClass?`<br><span class="badge">${esc(it.class)} — ${esc(questOf[it.class]?questOf[it.class].className:'')}</span>`:''}${it.use?`<br><small style="color:var(--muted)">${esc(it.use)}</small>`:''}</td><td>${it.zone==='Various'?'Various zones':esc(it.zone)+(era&&era!=='various'?`<br><span class="badge ${era}">${era==='kunark'?'Kunark':'Classic'}</span>`:'')}</td><td>${esc(it.npc||'')}</td><td>${esc(it.method||'')}${it.waypoint?`<br><small>${esc(it.waypoint)}</small>`:''}</td><td>${esc(it.evidence||'')}${it.source?`<br><a href="${esc(it.source)}" target="_blank" rel="noopener">source</a>`:''}</td></tr>`}
 const THEAD=`<div class="tablewrap"><table><thead><tr><th>Have</th><th>Item</th><th>Zone</th><th>Source / NPC</th><th>Method</th><th>Evidence — how we know</th></tr></thead><tbody>`;
 function render(){
+ pubRenderCards(QUESTS, e=>questProgress(e.class), selClasses, view);
  ['Quest','Zone','Steps'].forEach(t=>document.getElementById('tab'+t).classList.toggle('active',view===t.toLowerCase()));
  document.getElementById('viewQuest').style.display=view==='quest'?'':'none';
  document.getElementById('viewZone').style.display=view==='zone'?'':'none';
@@ -38,9 +39,10 @@ function render(){
  document.getElementById('chips').innerHTML=QUESTS.map(e=>`<button class="chip ${selClasses.has(e.class)?'active':''}" onclick="toggleClass('${e.class}')">${e.class} — ${esc(e.className)}</button>`).join('');
  renderQuests(q); renderZones(q); renderSteps(q);
 }
-function toggleClass(c){selClasses.has(c)?selClasses.delete(c):selClasses.add(c);render()}
+function toggleClass(c){pubAllItems=true;selClasses.has(c)?selClasses.delete(c):selClasses.add(c);render()}
 function matches(it,q){if(!q)return true;const e=questOf[it.class]||{};return [it.item,it.zone,it.npc,it.class,e.className,e.reward].join(' ').toLowerCase().includes(q)}
 function renderQuests(q){
+ if(!pubAllItems&&!q&&!selClasses.size){document.getElementById('viewQuest').innerHTML='<div class="pub-empty">Choose a quest above to open its checklist. <button onclick="pubAllItems=true;render()">Show all checklists</button></div>';return;}
  let html='';
  QUESTS.forEach(e=>{
   if(selClasses.size&&!selClasses.has(e.class))return;
@@ -72,6 +74,8 @@ function importProgress(input){const f=input.files[0];if(!f)return;const r=new F
 function resetProgress(){if(confirm('Reset ALL Cabilis quest progress? This cannot be undone.')){have={};save();render()}}
 
 
-function setView(v){view=v;render()}
-function clearFilters(){selClasses.clear();document.getElementById('search').value='';render()}
+function setView(v){view=v;pubAllItems=true;render();}
+function clearFilters(){pubAllItems=true;selClasses.clear();document.getElementById('search').value='';render()}
 render();
+
+window.addEventListener("hashchange",()=>{if(location.hash==="#zones"){view="zone";render();document.querySelector(".findbar").scrollIntoView({block:"start"});}});

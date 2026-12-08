@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Louie's Pub — Built with Muse</title>
+<meta name="description" content="Louie's Pub was built with Muse, Billy's personal AI agent. Meet Muse and get your own — join with Billy's code and you'll both get 1 billion Muse tokens.">
+<meta name="keywords" content="EverQuest Legends, EQL, Muse, AI agent, Louie's Pub">
+<meta property="og:title" content="Louie's Pub — Built with Muse">
+<meta property="og:description" content="This tracker was built with Muse, Billy's personal AI agent. Get your own Muse with Billy's invite code.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://karmaskarma.github.io/Eql-epic-tracker/muse.html">
+<link rel="canonical" href="https://karmaskarma.github.io/Eql-epic-tracker/muse.html">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/pub.css">
+
+</head>
+<body>
+<header class="hero"><div class="hero-art"><div class="wrap hero-inner">
+<p class="pub-kicker">LOUIE'S PUB • MEET THE BARKEEP</p><h1>Louie’s Pub</h1>
+<p class="sub">Built with Muse — your personal AI agent.</p>
+</div></div></header>
+<nav class="pub-nav" aria-label="Main navigation"><div class="wrap"><a id="navEpics" href="index.html">⚔ Epics</a><a id="navCabilis" href="cabilis.html">Cabilis</a><a id="navZones" href="index.html#zones">Zones</a><a id="navMuse" href="muse.html" aria-current="page">Muse</a></div></nav>
+<div class="wrap">
+<section class="pub-dashboard" aria-label="About Muse"><div class="pub-section-heading"><div><h2>Meet Muse</h2><p class="sub">Let me tell you something.</p></div></div>
+<p style="color:var(--text);margin:0 0 10px">This pub didn’t come from a template. It didn’t come from some agency charging you ten grand and handing you a website that looks like everybody else’s. Billy had the ideas — the spreadsheet, the sixteen epics, the whole damn vision — and Muse built it. The checklists. The playbooks. The Sets counter. The +11 slider. The Drops finder. The Cabilis quests. The panther and the sword. All of it, built by talking. That’s what Muse does. You talk, it builds, it remembers, and it brings it back finished. No templates. No copy-paste. No waiting six weeks for a developer to call you back.</p>
+<p style="color:var(--text);margin:0">Now here’s the part where I tell you what to do. You want your own Muse? Here’s the code: E638B3. You join, you redeem it in Settings within 48 hours, and you and Billy BOTH walk away with one billion Muse tokens. One billion. That’s not a typo. So stop reading, tap the code, and go get your own.</p>
+</section>
+
+<div class="invite-plug" id="invitePlug">
+<strong>Here’s the deal.</strong> This tracker is built with Muse, your personal AI agent. Join with Billy's code and you'll both get 1 billion Muse tokens.
+<div class="invite-code-row"><code id="inviteCode" title="Tap to copy">E638B3</code><a href="https://muse.ai/join" target="_blank" rel="noopener">Join at muse.ai/join</a><span class="invite-fresh" id="inviteFresh">Fresh</span></div>
+<div class="invite-meta">Code posted Dec 8, 2026 · <span id="inviteAge">just now</span> · 30 uses left as of Dec 8, 2026. Redeem the code in Settings within 48 hours of joining.</div>
+<div class="invite-signups" id="inviteSignups">No one has signed up to Muse with this site yet — be the first!</div>
+</div>
+
+<!-- TODO: replace REPLACE-ME with Billy's PayPal.me username and Venmo @handle -->
+<div class="invite-plug" id="donatePlug">
+<strong>Like the pub? Buy Billy a beer.</strong> Every dollar keeps this place open and the epics tracked.
+<div class="invite-code-row"><a href="https://paypal.me/REPLACE-ME" target="_blank" rel="noopener">PayPal</a><a href="https://venmo.com/u/REPLACE-ME" target="_blank" rel="noopener">Venmo</a></div>
+<div class="invite-meta">Donations go to Billy, the keeper of this pub.</div>
+</div>
+
+<div class="art-band" aria-hidden="true"></div>
+<details class="pub-details"><summary>About this tracker</summary>
+<p style="color:var(--muted);margin:0 0 10px">Free EverQuest Legends Epic 1.0 tracker — check off the items you have, see what you still need for all 16 epic quests, one at a time.</p>
+<p style="color:var(--muted);margin:0 0 10px">Community-reported and not yet verified in game.</p>
+<p style="color:var(--muted);margin:0 0 10px"><em>"You're in our world now"</em> — the line from Sony's 1999 <em>EverQuest</em> ads.</p>
+<p style="color:var(--muted);margin:0 0 10px">Fan-made tracker. Not affiliated with, endorsed by, or connected to Daybreak Game Company. EverQuest is a trademark of Daybreak Game Company. The banner art is original work made for this tracker.</p>
+<p style="color:var(--muted);margin:0">Found a mistake? <a href="mailto:louiecorrections@yahoo.com?subject=EQL%20Epic%20Tracker%20feedback">Email feedback about this tracker</a> · <a href="index.html">Louie’s Pub</a></p>
+</details>
+</div>
+<script>
+/* Invite plug — Billy's Muse invite code, posted Dec 8, 2026, 11:55 AM MST.
+   Same constants as the index page plug; update both when Billy gets a fresh code.
+   SIGNUPS is MANUAL: Muse has no feed of invite redemptions. SIGNUPS_BASE_USES
+   is the uses-left reading from Dec 8 (30). When Billy reports a new uses-left
+   number, set SIGNUPS_USES_LEFT to it — the count becomes BASE minus USES_LEFT. */
+const INVITE_CODE='E638B3';
+const INVITE_POSTED=new Date('2026-12-08T11:55:00-07:00').getTime();
+const SIGNUPS_BASE_USES=30;
+let SIGNUPS_USES_LEFT=30;
+const SIGNUPS_COUNT=Math.max(0,SIGNUPS_BASE_USES-SIGNUPS_USES_LEFT);
+function inviteAgeText(nowMs){const s=Math.max(0,Math.floor((nowMs-INVITE_POSTED)/1000));if(s<60)return 'just now';const m=Math.floor(s/60);if(m<60)return m+(m===1?' minute ago':' minutes ago');const h=Math.floor(m/60);if(h<24)return h+(h===1?' hour ago':' hours ago');const d=Math.floor(h/24);if(d<30)return d+(d===1?' day ago':' days ago');return 'on Dec 8, 2026'}
+function updateInvitePlug(){
+ const age=document.getElementById('inviteAge');if(age)age.textContent='posted '+inviteAgeText(Date.now());
+ const fresh=document.getElementById('inviteFresh');if(fresh){const days=(Date.now()-INVITE_POSTED)/86400000;fresh.style.display=days<7?'':'none'}
+ const sc=document.getElementById('inviteSignups');if(sc){sc.textContent=SIGNUPS_COUNT===0?'No one has signed up to Muse with this site yet — be the first!':SIGNUPS_COUNT+(SIGNUPS_COUNT===1?' person has':' people have')+' signed up to Muse with this site.';}
+}
+const _ic=document.getElementById('inviteCode');if(_ic)_ic.addEventListener('click',()=>{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(INVITE_CODE).then(()=>{_ic.textContent='Copied!';setTimeout(()=>{_ic.textContent=INVITE_CODE},1500)})}});
+updateInvitePlug();setInterval(updateInvitePlug,60000);
+</script>
+</body>
+</html>

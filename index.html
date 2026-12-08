@@ -3,35 +3,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EQL Epic 1.0 Tracker — EverQuest Legends Epic Quest Checklist</title>
-<meta name="description" content="Free EverQuest Legends Epic 1.0 tracker: check off the items you have, see what you still need for all 16 epic quests, divided by zone. Import your inventory, track Pre-Kunark and Classic+Kunark progress, and build loot filters.">
-<meta name="keywords" content="EverQuest Legends, EQL, Epic 1.0, epic tracker, epic quest checklist">
-<meta property="og:title" content="EQL Epic 1.0 Tracker — EverQuest Legends Epic Quest Checklist">
-<meta property="og:description" content="Free EverQuest Legends Epic 1.0 tracker: check off the items you have, see what you still need for all 16 epic quests, divided by zone. Import your inventory, track Pre-Kunark and Classic+Kunark progress, and build loot filters.">
+<title>Louie's Pub — EQL Epic Tracker</title>
+<meta name="description" content="Louie's Pub — free EverQuest Legends Epic 1.0 tracker: check off the items you have, see what you still need for all 16 epic quests, one at a time. Import your inventory, track the combined Classic + Kunark checklist.">
+<meta name="keywords" content="EverQuest Legends, EQL, Epic 1.0, epic tracker, epic quest checklist, Louie's Pub">
+<meta property="og:title" content="Louie's Pub — EQL Epic Tracker">
+<meta property="og:description" content="Louie's Pub — free EverQuest Legends Epic 1.0 tracker: check off the items you have, see what you still need for all 16 epic quests, one at a time.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://karmaskarma.github.io/Eql-epic-tracker/">
 <link rel="canonical" href="https://karmaskarma.github.io/Eql-epic-tracker/">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/pub.css">
 
 </head>
 <body>
 <header class="hero"><div class="hero-art"><div class="wrap hero-inner">
-<h1>⚔️ EQL Epic 1.0 Tracker</h1>
+<p class="pub-kicker">EVERQUEST LEGENDS • EPIC PROGRESSION TRACKER</p><h1>Louie’s Pub</h1>
+<p class="sub">A warm hearth for your next adventure.</p>
 </div></div></header>
+<nav class="pub-nav" aria-label="Main navigation"><div class="wrap"><a id="navEpics" href="index.html">⚔ Epics</a><a id="navCabilis" href="cabilis.html">Cabilis</a><a id="navZones" href="index.html#zones">Zones</a><a id="navMuse" href="muse.html">Muse</a></div></nav>
 <div class="wrap">
-<div class="banner">⚠️ <strong>EQL epics launch December 8.</strong> Community-reported, <strong>not yet verified in game</strong>.</div>
-<div class="banner">🗡️ <a href="cabilis.html">New Cabilis Class Quests</a></div>
-<div class="stats" id="stats"></div>
+<section class="pub-dashboard" aria-label="Quest progress"><div class="pub-section-heading"><div><h2>Epic quests</h2><p class="sub">Choose a quest to open its checklist. Progress shows documented item pieces collected, not quest completion.</p></div></div><div id="pubCards" class="pub-cards"></div></section>
+<details class="pub-details"><summary>Overall statistics</summary><div class="stats" id="stats"></div></details>
 
-<div class="controls">
-<h2>1. Choose your mode</h2>
-<div class="modebtns">
-<button id="modePre" onclick="setMode('pre')">Pre-Kunark only (152 rows · 167 pieces)</button>
-<button id="modeBoth" onclick="setMode('both')">Classic + Kunark (167 rows · 187 pieces)</button>
-</div>
-<p class="sub" style="margin:4px 0 0">Both modes share <strong>one checklist</strong>.</p>
-<h2 style="margin-top:16px">2. Import your inventory (optional)</h2>
-<p class="sub">In game, run <code>/outputfile inventory</code>, then drop the <strong>inventory.txt</strong> file below. Matching items get marked collected.</p>
+<details class="controls pub-details"><summary>Inventory, expansion & saved progress</summary>
+<p class="sub">One combined checklist: Classic + Kunark (167 rows · 187 pieces).</p>
+<h2 style="margin-top:16px">1. Import your inventory (optional)</h2>
+<p class="sub">In game, run <code>/outputfile inventory</code>, then drop the <strong>inventory.txt</strong> file below. Matching items get marked collected. A new inventory snapshot replaces existing collected-item counts; export progress first if needed.</p>
 <div id="drop" style="border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--muted)">Drag &amp; drop inventory.txt here<br><br><input type="file" id="invFile" accept=".txt,.csv"></div>
 <details style="margin-top:10px"><summary>Paste inventory text instead</summary>
 <textarea id="invPaste" placeholder="Paste the contents of inventory.txt here…"></textarea>
@@ -44,85 +41,31 @@
 <input type="file" id="progFile" accept=".json" style="display:none" onchange="importProgress(this)">
 <button onclick="resetProgress()" style="border-color:var(--red);color:var(--red)">Reset all progress</button>
 </div>
-</div>
+</details>
 
+<div class="art-band" aria-hidden="true"></div>
 <div class="findbar">
 <h2>Find what you need</h2>
 <input type="search" id="search" placeholder="Search item name, epic reward, zone, or NPC… (e.g. Kedge, Red Dragon Scales)" oninput="render()">
-<div class="chips" id="chips"></div>
+<details class="pub-details pub-filter"><summary>Filter by class (choose one or more)</summary><div class="chips" id="chips"></div></details>
 <div class="tabs">
 <button id="tabEpic" class="active" onclick="setView('epic')">By Epic</button>
-<button id="tabZone" onclick="setView('zone')">By Zone — what to keep</button>
-<button id="tabSteps" onclick="setView('steps')">Quest Steps</button>
-<button id="tabProgress" onclick="setView('progress')">Progress</button>
-<button id="tabForge" onclick="setView('forge')">🔨 Loot Filter Forge</button>
+<button id="tabZone" onclick="setView('zone')">By Zone</button>
+<button id="tabDrops" onclick="setView('drops')">Drops</button>
+<button id="tabSteps" onclick="setView('steps')">Walkthrough</button>
+<button id="tabProgress" onclick="setView('progress')">Quest progress</button>
 </div>
 </div>
 <div id="viewEpic"></div>
 <div id="viewZone" style="display:none"></div>
+<div id="viewDrops" style="display:none"></div>
 <div id="viewSteps" style="display:none"></div>
 <div id="viewProgress" style="display:none"></div>
-<div id="viewForge" style="display:none">
-<div class="card">
-<h3>🔨 Loot Filter Forge</h3>
-<p class="sub">Builds a new EQL loot-filter file (<code>LF_&lt;Char&gt;_&lt;city&gt;.ini</code>) from your tracker progress, your inventory, and your current filter file. Anything <strong>not</strong> in the new file has <strong>no filter at all</strong> — no auto-loot, no auto-store, and <strong>never auto-sell</strong>.</p>
-<div class="banner"><strong>How EQL filters work:</strong> each line is one item — <span class="pill loot">1 · Loot</span> auto-loot &nbsp;<span class="pill store">2 · Merge</span> automerge &nbsp;<span class="pill store">3 · Store</span> auto-store to Dragon's Hoard &nbsp;<span class="pill sell">4 · Sell</span> auto-sell. <strong>This tool never writes a 4.</strong> Never destroy an item you put motes into: upgraded items return nothing.</div>
-<div class="banner red"><strong>⚠️ Install it the safe way:</strong>
-<ol class="stepsnum">
-<li><strong>Close EQL completely first.</strong> The game overwrites this file when you log out.</li>
-<li><strong>Back up your old LF file</strong> — the backup button in Step 1 above turns on once you've uploaded your file.</li>
-<li>Copy the new <code>LF_… .ini</code> into your EverQuest Legends <code>userdata</code> folder, replacing the old one.</li>
-<li>Log in and check your filters with <code>/advloot</code>.</li>
-<li>Later, re-upload your LF file + a fresh inventory to teach the tool new item IDs.</li>
-</ol></div>
-</div>
-<div class="card">
-<h3>Step 1 — Teach it your real item IDs</h3>
-<p class="sub">The tool <strong>never guesses an item ID</strong> — it only trusts <strong>your own files</strong>: your current LF file, and your <code>/outputfile inventory</code> file. An epic item with no known ID is left out, listed under “Still need an ID” below.</p>
-<p style="margin:10px 0 4px"><strong>Your current filter file</strong> (<code>userdata/LF_&lt;Char&gt;_&lt;city&gt;.ini</code>):</p>
-<input type="file" id="lfFile" accept=".ini,.txt">
-<p id="lfMsg" style="color:var(--cyan);min-height:20px;margin:6px 0 0"></p>
-<div class="modebtns"><button id="lfBackupBtn" onclick="downloadLFBackup()" disabled>⬇ Download backup of my uploaded LF file</button></div>
-<p style="margin:12px 0 4px"><strong>Your inventory</strong> (also fills in character / city names from the file name):</p>
-<input type="file" id="forgeInvFile" accept=".txt,.csv">
-<p id="forgeInvMsg" style="color:var(--cyan);min-height:20px;margin:6px 0 0"></p>
-<div class="fgrid" style="margin-top:8px">
-<div><label class="sub" for="forgeChar">Character name</label><input type="text" id="forgeChar" placeholder="e.g. Billy" oninput="forgeOptChange()"></div>
-<div><label class="sub" for="forgeCity">City / server (as in your LF file name)</label><input type="text" id="forgeCity" placeholder="e.g. qeynos" oninput="forgeOptChange()"></div>
-</div>
-<p class="sub" id="forgeIdStatus" style="margin-top:10px"></p>
-</div>
-<div class="card">
-<h3>Step 2 — Pick the rule</h3>
-<p class="sub">Only epic items in your <strong>active mode</strong> get entries. “Have” follows this tracker's checklist.</p>
-<label class="opt"><input type="radio" name="forgeRule" value="A" checked onchange="forgeOptChange()"><span><strong>Auto: needed → Loot, have → Store</strong> <small>Still-needed items auto-loot (1). Ones you have enough of auto-store to Dragon's Hoard (3). Recommended.</small></span></label>
-<label class="opt"><input type="radio" name="forgeRule" value="B" onchange="forgeOptChange()"><span><strong>Loot only</strong> <small>Still-needed items auto-loot (1). Ones you have get <strong>no entry</strong>.</small></span></label>
-<label class="opt"><input type="radio" name="forgeRule" value="C" onchange="forgeOptChange()"><span><strong>Clean slate — remove ALL epic filters</strong> <small>No epic entries at all.</small></span></label>
-<label class="opt"><input type="checkbox" id="forgeKeepOther" onchange="forgeOptChange()"><span><strong>Keep my other (non-epic) filters</strong> <small>Off by default: every non-epic filter from your old file is <strong>dropped</strong>. Tick this only to carry over non-epic filters you set on purpose.</small></span></label>
-<label class="opt"><input type="checkbox" id="forgeMotes" onchange="forgeOptChange()"><span><strong>Also route Motes of Potential to Store (3)</strong> <small>Only for motes found in your uploaded inventory.</small></span></label>
-<div id="forgeWarn"></div>
-</div>
-<div class="card">
-<h3>Step 3 — Preview, then download</h3>
-<div class="stats" id="forgeStats"></div>
-<div class="modebtns">
-<button id="forgeDlBtn" onclick="downloadForge()">⬇ Download new LF file</button>
-<button id="forgeCopyBtn" onclick="copyForge()">Copy file contents</button>
-</div>
-<p class="sub" id="forgeFileName"></p>
-<div id="forgePreview"></div>
-<div id="forgeMissing"></div>
-<details style="margin-top:12px"><summary>See the exact file contents</summary>
-<textarea id="forgeText" readonly style="min-height:180px;font-family:monospace;font-size:12.5px"></textarea></details>
-</div>
-</div>
-
-<h2 style="margin-top:30px">Left out — Luclin (8 items)</h2>
+<details class="pub-details"><summary>Excluded Luclin items (8)</summary>
 <div class="banner red">These 8 items aren't in the lists above — their sources are Luclin. Beastlord loses 7 of 13, Berserker loses 1, so <strong>the Beastlord epic cannot be completed from the remaining list as given</strong>.</div>
-<div id="luclin"></div>
+<div id="luclin"></div></details>
 <p class="sub" style="margin-top:24px">Data: EQL_Epic_Master.xlsx (community-reported). Sources are linked per item.</p>
-<section style="margin-top:30px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px">
-<h2 style="margin:0 0 8px;font-size:17px;color:var(--violet)">About this tracker</h2>
+<details class="pub-details"><summary>About this tracker</summary>
 <p style="color:var(--muted);margin:0 0 10px">Free checklist for all 16 EverQuest Legends Epic 1.0 quests, divided by zone.</p>
 <p style="color:var(--muted);margin:0 0 6px">The 16 quests:</p>
 <ul style="color:var(--muted);margin:0 0 10px;padding-left:20px">
@@ -146,11 +89,12 @@
 <p style="color:var(--muted);margin:0 0 10px">The item data is community-reported and not yet verified in game. Luclin items are excluded.</p>
 <p style="color:var(--muted);margin:0 0 10px"><em>"You're in our world now"</em> — the line from Sony's 1999 <em>EverQuest</em> ads.</p>
 <p style="color:var(--muted);margin:0 0 10px">Fan-made tracker. Not affiliated with, endorsed by, or connected to Daybreak Game Company. EverQuest is a trademark of Daybreak Game Company. The banner art is original work made for this tracker.</p>
+<p style="color:var(--muted);margin:0 0 10px">Epic icons via the EQL Wiki and TAKP; appearance screenshots via Allakhazam. Images are hosted here with credit — nothing is hotlinked.</p>
 <p style="color:var(--muted);margin:0">Found a mistake, a missing item, or a wrong zone? <a href="mailto:louiecorrections@yahoo.com?subject=EQL%20Epic%20Tracker%20feedback">Email feedback about this tracker</a></p>
-</section>
+</details>
 </div>
 <script src="js/data.js"></script>
+<script src="js/pub.js"></script>
 <script src="js/tracker.js"></script>
-<script src="js/forge.js"></script>
 </body>
 </html>

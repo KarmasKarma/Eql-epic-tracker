@@ -3,27 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EQL Cabilis Class Quests — EverQuest Legends Pseudo-Epic Tracker</title>
-<meta name="description" content="Free EverQuest Legends Cabilis class quest tracker: check off the items you have for all 6 pseudo-Epic quests — Pride of the Legion, Greenmist, Whistling Fists, Skyiron Cudgel of the Ancients, Demi-Lich Skullcap, Claw of the Spiritual Elder.">
+<title>Louie's Pub — Cabilis Class Quests</title>
+<meta name="description" content="Free EverQuest Legends Cabilis class epic progression tracker: check off the items you have for all 6 pseudo-Epic quests — Pride of the Legion, Greenmist, Whistling Fists, Skyiron Cudgel of the Ancients, Demi-Lich Skullcap, Claw of the Spiritual Elder.">
 <meta name="keywords" content="EverQuest Legends, EQL, Cabilis, pseudo-Epic, class quest checklist, Pride of the Legion, Greenmist, Whistling Fists">
-<meta property="og:title" content="EQL Cabilis Class Quests — EverQuest Legends Pseudo-Epic Tracker">
-<meta property="og:description" content="Free EverQuest Legends Cabilis class quest tracker: check off the items you have for all 6 pseudo-Epic quests, divided by zone.">
+<meta property="og:title" content="Louie's Pub — Cabilis Class Quests">
+<meta property="og:description" content="Free EverQuest Legends Cabilis class epic progression tracker: check off the items you have for all 6 pseudo-Epic quests, divided by zone.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://karmaskarma.github.io/Eql-epic-tracker/cabilis.html">
 <link rel="canonical" href="https://karmaskarma.github.io/Eql-epic-tracker/cabilis.html">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/pub.css">
 
 </head>
 <body>
 <header class="hero"><div class="hero-art"><div class="wrap hero-inner">
-<h1>🗡️ EQL Cabilis Class Quests</h1>
-<p class="sub" style="margin-top:6px">← <a href="index.html">Back to the Epic 1.0 Tracker</a></p>
+<p class="pub-kicker">EVERQUEST LEGENDS • EPIC PROGRESSION TRACKER</p><h1>Louie’s Pub</h1>
+<p class="sub">A warm hearth for your next adventure.</p>
 </div></div></header>
+<nav class="pub-nav" aria-label="Main navigation"><div class="wrap"><a id="navEpics" href="index.html">⚔ Epics</a><a id="navCabilis" href="cabilis.html">Cabilis</a><a id="navZones" href="index.html#zones">Zones</a><a id="navMuse" href="muse.html">Muse</a></div></nav>
 <div class="wrap">
-<div class="banner">⚠️ <strong>These quests launch with Rulers of Kunark, December 8.</strong> Community-reported, <strong>not yet verified in game</strong>. Anything the guides do not cover is marked as a gap, not guessed.</div>
-<div class="stats" id="stats"></div>
+<section class="pub-dashboard" aria-label="Quest progress"><div class="pub-section-heading"><div><h2>Cabilis class quests</h2><p class="sub">Choose a quest to open its checklist. Progress shows documented item pieces collected, not quest completion.</p></div></div><div id="pubCards" class="pub-cards"></div></section>
+<details class="pub-details"><summary>Overall statistics</summary><div class="stats" id="stats"></div></details>
 
-<div class="controls">
+<details class="controls pub-details"><summary>Manage saved progress</summary>
 <h2>Manage</h2>
 <div class="modebtns">
 <button onclick="clearFilters()">Show all classes</button>
@@ -32,16 +34,17 @@
 <input type="file" id="progFile" accept=".json" style="display:none" onchange="importProgress(this)">
 <button onclick="resetProgress()" style="border-color:var(--red);color:var(--red)">Reset all progress</button>
 </div>
-</div>
+</details>
 
+<div class="art-band" aria-hidden="true"></div>
 <div class="findbar">
 <h2>Find what you need</h2>
 <input type="search" id="search" placeholder="Search item name, quest reward, zone, or NPC… (e.g. Greenmist, Kaesora)" oninput="render()">
-<div class="chips" id="chips"></div>
+<details class="pub-details pub-filter"><summary>Filter by class (choose one or more)</summary><div class="chips" id="chips"></div></details>
 <div class="tabs">
 <button id="tabQuest" class="active" onclick="setView('quest')">By Quest</button>
-<button id="tabZone" onclick="setView('zone')">By Zone — what to keep</button>
-<button id="tabSteps" onclick="setView('steps')">Quest Steps</button>
+<button id="tabZone" onclick="setView('zone')">By Zone</button>
+<button id="tabSteps" onclick="setView('steps')">Walkthrough</button>
 </div>
 </div>
 <div id="viewQuest"></div>
@@ -51,8 +54,7 @@
 <h2 style="margin-top:30px">Getting started</h2>
 <div class="banner">Each quest begins at your class's guild hall in <strong>Cabilis</strong> — most need a <strong>penance quest</strong> first. Tied to your <strong>class, not your race</strong>; non-Iksars need extra faction work.</div>
 <p class="sub" style="margin-top:24px">Data: EQL wiki and classic-EQ quest guides (community-reported). Sources are linked per item and per step.</p>
-<section style="margin-top:30px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px">
-<h2 style="margin:0 0 8px;font-size:17px;color:var(--violet)">About this tracker</h2>
+<details class="pub-details"><summary>About this tracker</summary>
 <p style="color:var(--muted);margin:0 0 10px">Free checklist for the 6 Cabilis class quests — the long "pseudo-Epic" quest lines from the guilds of Cabilis, divided by zone.</p>
 <p style="color:var(--muted);margin:0 0 6px">The 6 quests:</p>
 <ul style="color:var(--muted);margin:0 0 10px;padding-left:20px">
@@ -66,10 +68,11 @@
 <p style="color:var(--muted);margin:0 0 10px">Community-reported and not yet verified in game. Anything the guides do not cover is marked as a gap — never guessed.</p>
 <p style="color:var(--muted);margin:0 0 10px"><em>"You're in our world now"</em> — the line from Sony's 1999 <em>EverQuest</em> ads.</p>
 <p style="color:var(--muted);margin:0 0 10px">Fan-made tracker. Not affiliated with, endorsed by, or connected to Daybreak Game Company. EverQuest is a trademark of Daybreak Game Company. The banner art is original work made for this tracker.</p>
-<p style="color:var(--muted);margin:0">Found a mistake, a missing item, or a wrong zone? <a href="mailto:louiecorrections@yahoo.com?subject=EQL%20Cabilis%20Tracker%20feedback">Email feedback about this tracker</a> · <a href="index.html">Epic 1.0 Tracker</a> · <a href="https://www.everquestlegends.com/news/eql-kunark-cabilis-class-quests" target="_blank" rel="noopener">Official announcement: The Trials of Cabilis</a></p>
-</section>
+<p style="color:var(--muted);margin:0">Found a mistake, a missing item, or a wrong zone? <a href="mailto:louiecorrections@yahoo.com?subject=EQL%20Cabilis%20Tracker%20feedback">Email feedback about this tracker</a> · <a href="index.html">Louie's Pub</a> · <a href="https://www.everquestlegends.com/news/eql-kunark-cabilis-class-quests" target="_blank" rel="noopener">Official announcement: The Trials of Cabilis</a></p>
+</details>
 </div>
 <script src="js/cabilis-data.js"></script>
+<script src="js/pub.js"></script>
 <script src="js/cabilis.js"></script>
 </body>
 </html>
