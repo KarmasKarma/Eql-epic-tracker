@@ -21,10 +21,14 @@ header.hero{background:#211814}.hero-art{min-height:165px;background-color:#241c
 .invite-fresh{font-size:12px;font-weight:700;color:#24190f;background:var(--gold);border-radius:20px;padding:2px 10px}
 .invite-meta{font-size:12px;color:var(--muted);margin-top:8px}
 .invite-signups{font-size:13px;color:var(--gold);margin-top:6px}
-/* ---- Drops view: one class OR one zone at a time. ---- */
 .dropicks{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
 .dropicks label{flex:1;min-width:220px}
 .dropicks select{margin-top:4px}
+/* ---- Factions needed in the Gather phase. ---- */
+.factionbox{border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;margin:8px 0;background:var(--card2)}
+.factionbox ul{margin:8px 0 0;padding-left:18px}
+.factionbox li{margin:5px 0;line-height:1.45}
+.factionbox .badge{margin-right:4px}
 /* ---- Epic appearance photos in the playbook header. ---- */
 .epic-photo{margin:10px 0 0}
 .epic-photo img{max-width:220px;width:100%;border:1px solid var(--line);border-radius:8px;display:block}

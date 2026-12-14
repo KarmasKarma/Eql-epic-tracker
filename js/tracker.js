@@ -1,5 +1,5 @@
 /* EQL Epic 1.0 Tracker — tracker logic: tabs (By Epic / By Zone / Drops /
-   Quest Steps / Progress), one combined Classic + Kunark checklist,
+   Quest Steps / Progress), one combined checklist,
    inventory import, progress in localStorage.
    Reads the DATA global from js/data.js. Inventory counts are stored locally. */
 const LS='eql-epic-progress-v1';
@@ -20,7 +20,7 @@ function saveInventory(){try{localStorage.setItem(LS_INV,JSON.stringify(inventor
 let have={}; try{have=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){have={}}
 const LS_STEPS='eql-epic-steps-v1';
 let stepsDone={}; try{stepsDone=JSON.parse(localStorage.getItem(LS_STEPS)||'{}')}catch(e){stepsDone={}}
-let mode='both'; // Classic + Kunark are one combined checklist now; any stored 'pre' value is ignored.
+let mode='both'; // One combined checklist (pre-Kunark era is over); any stored 'pre' value is ignored.
 let view=location.hash==='#zones'?'zone':'epic', selZone='', selClasses=new Set();
 let dropClass='',dropZone='';
 const EPICS=DATA.epics.filter(e=>e.class && e.class!=='Class');
@@ -28,14 +28,14 @@ const ITEMS=DATA.items, INCLUDED=ITEMS.filter(i=>!i.excluded), EXCLUDED=ITEMS.fi
 const epicOf={}; EPICS.forEach(e=>epicOf[e.class]=e);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function save(){localStorage.setItem(LS,JSON.stringify(have));localStorage.setItem(LS_STEPS,JSON.stringify(stepsDone));localStorage.setItem('eql-epic-mode',mode)}
-function modeItems(){return INCLUDED} // One combined checklist: Classic + Kunark, no separate modes.
+function modeItems(){return INCLUDED} // One combined checklist, no separate modes.
 function getHave(it){return Math.min(it.need,Math.max(0,have[it.id]||0))}
 function setHave(id,need,v){have[id]=Math.max(0,Math.min(need,v));if(!have[id])delete have[id];save();render()}
 function toggleItem(id,need){const it=ITEMS.find(x=>x.id===id);setHave(id,need,getHave(it)>=need?0:need)}
 function itemRow(it,showClass,hl){
  const hv=getHave(it),done=hv>=it.need;
  const ctl=it.need>1?`<span class="stepper"><button onclick="setHave(${it.id},${it.need},${hv-1})">−</button><b>${hv}/${it.need}</b><button onclick="setHave(${it.id},${it.need},${hv+1})">+</button></span>`:`<input type="checkbox" class="check" ${done?'checked':''} onchange="toggleItem(${it.id},${it.need})">`;
- return `<tr class="${done?'done':''}${hl?' curstep':''}"><td>${ctl}</td><td class="iname"><b>${esc(it.item)}</b>${showClass?`<br><span class="badge">${esc(it.class)} — ${esc(epicOf[it.class]?epicOf[it.class].className:'')}</span>`:''}${it.use?`<br><small style="color:var(--muted)">${esc(it.use)}</small>`:''}</td><td>${it.zone==='Various'?'Various zones':esc(it.zone)+(it.era==='various'?'':`<br><span class="badge ${it.era}">${it.era==='kunark'?'Kunark':'Classic'}</span>`)}</td><td>${esc(it.npc||'')}</td><td>${esc(it.method||'')}${it.waypoint?`<br><small>${esc(it.waypoint)}</small>`:''}</td><td>${esc(it.evidence||'')}${it.source?`<br><a href="${esc(it.source)}" target="_blank" rel="noopener">source</a>`:''}</td></tr>`}
+ return `<tr class="${done?'done':''}${hl?' curstep':''}"><td>${ctl}</td><td class="iname"><b>${esc(it.item)}</b>${showClass?`<br><span class="badge">${esc(it.class)} — ${esc(epicOf[it.class]?epicOf[it.class].className:'')}</span>`:''}${it.use?`<br><small style="color:var(--muted)">${esc(it.use)}</small>`:''}</td><td>${it.zone==='Various'?'Various zones':esc(it.zone)}</td><td>${esc(it.npc||'')}</td><td>${esc(it.method||'')}${it.waypoint?`<br><small>${esc(it.waypoint)}</small>`:''}</td><td>${esc(it.evidence||'')}${it.source?`<br><a href="${esc(it.source)}" target="_blank" rel="noopener">source</a>`:''}</td></tr>`}
 const THEAD=`<div class="tablewrap"><table><thead><tr><th>Have</th><th>Item</th><th>Zone</th><th>Source / NPC</th><th>Method</th><th>Evidence — how we know</th></tr></thead><tbody>`;
 function render(){
  pubRenderCards(EPICS, e=>epicProgress(e.class,modeItems()), selClasses, view);
@@ -93,10 +93,9 @@ function renderZones(items,q){
  const byZone={}; items.forEach(i=>{(byZone[i.zone]=byZone[i.zone]||[]).push(i)});
  const names=Object.keys(byZone).sort((a,b)=>a.localeCompare(b));
  if(!selZone||!byZone[selZone])selZone=names[0]||'';
- const zinfo={}; (DATA.zones||[]).forEach(z=>zinfo[z.zone]=z.era);
  let html='<p class="sub">Pick a zone — this is your keep-list for that zone. If it drops here and it is on this list, keep it.</p><div class="zonelist">';
- names.forEach(z=>{const rows=byZone[z];const got=rows.filter(i=>getHave(i)>=i.need).length;const era=zinfo[z]||rows[0].era;
-  html+=`<button class="${z===selZone?'active':''}" onclick="selZone='${esc(z).replace(/'/g,"\\'")}';render()">${z==='Various'?'Various zones':esc(z)} <span class="badge ${era}">${era==='kunark'?'Kunark':era==='various'?'Multiple zones':'Classic'}</span> ${got}/${rows.length}</button>`});
+ names.forEach(z=>{const rows=byZone[z];const got=rows.filter(i=>getHave(i)>=i.need).length;
+  html+=`<button class="${z===selZone?'active':''}" onclick="selZone='${esc(z).replace(/'/g,"\\'")}';render()">${z==='Various'?'Various zones':esc(z)} ${got}/${rows.length}</button>`});
  html+='</div>';
  if(selZone){const rows=byZone[selZone].filter(i=>matches(i,q)&&( !selClasses.size||selClasses.has(i.class)));
   html+=`<div class="card"><h3>${selZone==='Various'?'Various zones':esc(selZone)} — keep list</h3>${THEAD}${rows.map(it=>itemRow(it,true)).join('')}</tbody></table></div></div>`}
@@ -150,6 +149,12 @@ function buildProgIdx(){
   const r=pnorm(s.receive||'');
   if(r&&!/spawns?$|faction|teleport|experience|spawns and attacks/i.test(r)){
    (recv[s.class+'|'+r]=recv[s.class+'|'+r]||[]).push(s.step);
+   String(s.receive||'').split(/\+|,/).forEach(part=>{
+    const p=pnorm(part);
+    if(p&&p!==r&&!/spawns?$|faction|teleport|experience|spawns and attacks/i.test(p)){
+     (recv[s.class+'|'+p]=recv[s.class+'|'+p]||[]).push(s.step);
+    }
+   });
   }
  });
  INCLUDED.forEach(i=>{rows[i.class+'|'+pnorm(i.item)]=i});
@@ -286,6 +291,11 @@ function epicHeaderHtml(e){
  const note=(info&&info.note)?`<p class="sub" style="margin:6px 0 0;color:var(--gold)">${esc(info.note)}</p>`:'';
  return `<div class="epichead"><div style="display:flex;gap:12px;align-items:flex-start">${imgs}<div style="flex:1"><h4 style="margin:0 0 4px">Your epic — ${esc(e.reward)}</h4>${uses||`<p class="sub" style="margin:0">Effect not published yet for this epic.</p>`}${ap}<div style="margin-top:8px"><label for="epicSlider"><strong>Upgrade preview:</strong> <span id="epicLvlLab">${lvl===0?'Regular':'+'+lvl}</span></label><br><input id="epicSlider" type="range" min="0" max="11" step="1" value="${lvl}" ${hasLevels?'':'disabled'} oninput="setProgLevel('${e.class}',this.value)" style="width:100%;max-width:320px;accent-color:var(--violet)"><div id="epicLvlStats" style="margin-top:4px">${epicLevelStats(e.class,lvl)}</div>${note}${hasLevels?`<p class="sub" style="margin:4px 0 0">Upgrade stats calculated from the EQL Item Upgrade System formula (+10% stats per tier, +5% weapon damage per tier, delay never changes). Check a real upgraded epic in game — per-item +levels are not published.</p>`:`<p class="sub" style="margin:4px 0 0">Upgrade (+1…+11) stats are not published for this epic yet — regular stats shown.</p>`}</div></div></div></div>`;
 }
+function factionHtml(f){
+ const methods=(f.methods||[]).map(m=>`<li>${esc(m.text)}</li>`).join('');
+ const notes=(f.notes||[]).map(n=>`<p class="sub" style="margin:6px 0 0">${esc(n)}</p>`).join('');
+ return `<div class="factionbox"><div><b><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name)}</a></b> — standing needed: <b>${esc(f.standing)}</b>${f.steps?`<br><span class="sub">Gates: ${esc(f.steps)}</span>`:''}</div><ul>${methods}</ul>${notes}</div>`;
+}
 function renderProgress(q){
  const ql=(q||'').toLowerCase();
  const modeList=modeItems();
@@ -326,6 +336,9 @@ function renderProgress(q){
   html+=`<div class="jumpbox"><strong>Where am I?</strong> <span class="sub">Already have an item? Pick it — only the steps it honestly took to get it get checked off.</span><br><select id="jumpSel">${jumps.map(j=>`<option value="${esc(j.name)}">${esc(j.name)} (step ${j.step})</option>`).join('')}</select> <button onclick="jumpFromSelect()">I have this — check off what it took</button>${progJumpMsg?`<p style="color:var(--cyan);margin:6px 0 0">${progJumpMsg}</p>`:''}</div>`;
   if(items.length){
    html+=`<h4 style="margin:14px 0 6px">1 · Gather first — collect these items from these zones</h4>${THEAD}${items.map(it=>itemRow(it,false,curItem===it)).join('')}</tbody></table></div>`;
+  }
+  if(!ql&&e.factions&&e.factions.length){
+   html+=`<h4 style="margin:14px 0 6px">Factions needed — you need these drops, and you also need these factions</h4>${e.factions.map(factionHtml).join('')}`;
   }
   let runs=[];steps.forEach(s=>{const ph=s.phase||'main';const last=runs[runs.length-1];if(last&&last.phase===ph)last.steps.push(s);else runs.push({phase:ph,steps:[s]})});
   runs.forEach((run,ri)=>{
