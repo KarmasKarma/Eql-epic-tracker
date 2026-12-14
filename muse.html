@@ -58,7 +58,7 @@
 const INVITE_CODE='E638B3';
 const INVITE_POSTED=new Date('2026-12-08T11:55:00-07:00').getTime();
 const SIGNUPS_BASE_USES=30;
-let SIGNUPS_USES_LEFT=30;
+let SIGNUPS_USES_LEFT=29; // Dec 14, 2026 reading
 const SIGNUPS_COUNT=Math.max(0,SIGNUPS_BASE_USES-SIGNUPS_USES_LEFT);
 function inviteAgeText(nowMs){const s=Math.max(0,Math.floor((nowMs-INVITE_POSTED)/1000));if(s<60)return 'just now';const m=Math.floor(s/60);if(m<60)return m+(m===1?' minute ago':' minutes ago');const h=Math.floor(m/60);if(h<24)return h+(h===1?' hour ago':' hours ago');const d=Math.floor(h/24);if(d<30)return d+(d===1?' day ago':' days ago');return 'on Dec 8, 2026'}
 function updateInvitePlug(){
