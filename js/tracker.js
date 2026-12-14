@@ -52,7 +52,7 @@ function render(){
  let completed=0,near=0,gotAll=0,needAll=0;
  EPICS.forEach(e=>{const p=epicProgress(e.class,items);if(!p)return;gotAll+=p.got;needAll+=p.need;if(p.pct===100)completed++;else if(p.pct>=75)near++});
  document.getElementById('stats').innerHTML=
-  `<div class="stat"><b>16</b><span>Epics</span></div><div class="stat"><b>${items.length}</b><span>Item rows</span></div><div class="stat"><b>${uniq}</b><span>Unique items</span></div><div class="stat"><b>${zones}</b><span>Zones</span></div><div class="stat"><b>${needAll?Math.round(gotAll/needAll*100):0}%</b><span>Overall — ${gotAll}/${needAll} pieces</span></div><div class="stat"><b>${near}</b><span>Near completion (75%+)</span></div><div class="stat"><b>${completed}</b><span>Epics completed</span></div>`;
+  `<div class="stat"><b>16</b><span>Epics</span></div><div class="stat"><b>${items.length}</b><span>Item rows</span></div><div class="stat"><b>${uniq}</b><span>Unique items</span></div><div class="stat"><b>${zones}</b><span>Zones</span></div><div class="stat"><b>${needAll?Math.round(gotAll/needAll*100):0}%</b><span>Overall — ${gotAll}/${needAll} required pieces</span></div><div class="stat"><b>${near}</b><span>Near completion (75%+)</span></div><div class="stat"><b>${completed}</b><span>Epics completed</span></div>`;
  // chips
  document.getElementById('chips').innerHTML=EPICS.map(e=>`<button class="chip ${selClasses.has(e.class)?'active':''}" onclick="toggleClass('${e.class}')">${e.class} — ${esc(e.className)}</button>`).join('');
  document.getElementById('chips').style.display=view==='progress'?'none':'';
@@ -321,11 +321,13 @@ function renderProgress(q){
    steps=all.filter(s=>[s.action,s.handIn,s.npc,s.receive,e.className,e.reward].join(' ').toLowerCase().includes(ql));
    if(!items.length&&!steps.length)return;
   }
-  const d=all.filter(s=>stepsDone[stepKey(s)]).length;
-  const gAll=allItems.reduce((a,i)=>a+getHave(i),0), nAll=allItems.reduce((a,i)=>a+i.need,0);
-  const pct=(nAll+all.length)?Math.round((gAll+d)/(nAll+all.length)*100):0;
-  const curItem=items.find(i=>getHave(i)<i.need);
-  const cur=all.find(s=>!stepsDone[stepKey(s)]);
+  const reqSteps=all.filter(s=>!isOptionalStep(s));
+  const d=reqSteps.filter(s=>stepsDone[stepKey(s)]).length;
+  const reqItems=allItems.filter(i=>!isOptionalItem(i));
+  const gAll=reqItems.reduce((a,i)=>a+getHave(i),0), nAll=reqItems.reduce((a,i)=>a+i.need,0);
+  const pct=(nAll+reqSteps.length)?Math.round((gAll+d)/(nAll+reqSteps.length)*100):0;
+  const curItem=items.find(i=>!isOptionalItem(i)&&getHave(i)<i.need);
+  const cur=reqSteps.find(s=>!stepsDone[stepKey(s)]);
   const curPhase=cur?(cur.phase||'main'):null;
   html+=`<div class="card"><h3>${esc(e.className)} <span style="color:var(--muted)">(${e.class})</span> — <span class="reward">${esc(e.reward)}</span></h3>
   <div class="sub">${cur?`Step ${cur.step} of ${all.length}`:'All steps done'} · ${gAll} of ${nAll} pieces gathered${e.guide?` · <a href="${esc(e.guide)}" target="_blank" rel="noopener">quest guide</a>`:''}</div>
@@ -385,7 +387,9 @@ function resetProgress(){if(confirm('Reset ALL epic progress? This cannot be und
 
 function setView(v){view=v;pubAllItems=true;render();}
 function clearFilters(){pubAllItems=true;selClasses.clear();dropClass='';dropZone='';document.getElementById('search').value='';render()}
-function epicProgress(cls,items){const rows=items.filter(i=>i.class===cls);if(!rows.length)return null;const got=rows.reduce((a,i)=>a+getHave(i),0),need=rows.reduce((a,i)=>a+i.need,0);return{got,need,pct:need?Math.round(got/need*100):0,rows:rows.length}}
+function isOptionalItem(it){return /\(optional/.test(it.use||'')}
+function isOptionalStep(s){return /^(OPTIONAL|SKIP)/.test(s.caution||'')}
+function epicProgress(cls,items){const rows=items.filter(i=>i.class===cls);if(!rows.length)return null;const req=rows.filter(i=>!isOptionalItem(i));const got=req.reduce((a,i)=>a+getHave(i),0),need=req.reduce((a,i)=>a+i.need,0);return{got,need,pct:need?Math.round(got/need*100):0,rows:rows.length}}
 
 // Initial render now that the standalone tracker has loaded.
 render();
