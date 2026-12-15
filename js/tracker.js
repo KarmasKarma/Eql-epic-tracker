@@ -39,12 +39,13 @@ function itemRow(it,showClass,hl){
 const THEAD=`<div class="tablewrap"><table><thead><tr><th>Have</th><th>Item</th><th>Zone</th><th>Source / NPC</th><th>Method</th><th>Evidence — how we know</th></tr></thead><tbody>`;
 function render(){
  pubRenderCards(EPICS, e=>epicProgress(e.class,modeItems()), selClasses, view);
- ['Epic','Zone','Drops','Steps','Progress'].forEach(t=>document.getElementById('tab'+t).classList.toggle('active',view===t.toLowerCase()));
+ ['Epic','Zone','Drops','Steps','Progress','Route'].forEach(t=>document.getElementById('tab'+t).classList.toggle('active',view===t.toLowerCase()));
  document.getElementById('viewEpic').style.display=view==='epic'?'':'none';
  document.getElementById('viewZone').style.display=view==='zone'?'':'none';
  document.getElementById('viewSteps').style.display=view==='steps'?'':'none';
  document.getElementById('viewProgress').style.display=view==='progress'?'':'none';
  document.getElementById('viewDrops').style.display=view==='drops'?'':'none';
+ document.getElementById('viewRoute').style.display=view==='route'?'':'none';
  const items=modeItems(), q=(document.getElementById('search').value||'').toLowerCase().trim();
  // stats
  const uniq=new Set(items.map(i=>i.item.toLowerCase())).size;
@@ -56,7 +57,7 @@ function render(){
  // chips
  document.getElementById('chips').innerHTML=EPICS.map(e=>`<button class="chip ${selClasses.has(e.class)?'active':''}" onclick="toggleClass('${e.class}')">${e.class} — ${esc(e.className)}</button>`).join('');
  document.getElementById('chips').style.display=view==='progress'?'none':'';
- renderEpics(items,q); renderZones(items,q); renderDrops(items,q); renderSteps(q); renderProgress(q); renderLuclin();
+ renderEpics(items,q); renderZones(items,q); renderDrops(items,q); renderSteps(q); renderProgress(q); renderRoute(); renderLuclin();
 }
 function setDropClass(c){dropClass=c;dropZone='';render()}
 function setDropZone(z){dropZone=z;dropClass='';render()}
@@ -390,6 +391,197 @@ function clearFilters(){pubAllItems=true;selClasses.clear();dropClass='';dropZon
 function isOptionalItem(it){return /\(optional/.test(it.use||'')}
 function isOptionalStep(s){return /^(OPTIONAL|SKIP)/.test(s.caution||'')}
 function epicProgress(cls,items){const rows=items.filter(i=>i.class===cls);if(!rows.length)return null;const req=rows.filter(i=>!isOptionalItem(i));const got=req.reduce((a,i)=>a+getHave(i),0),need=req.reduce((a,i)=>a+i.need,0);return{got,need,pct:need?Math.round(got/need*100):0,rows:rows.length}}
+
+/* ===== Route planner (Dec 15): least-travel ordering of remaining required
+   steps for the chosen epics. Optional steps stay off the route. Dependency
+   order is respected via direct prerequisites (hand-in producers + NPC
+   spawners, same logic as prereqSteps). ANY TIME steps (no prerequisites)
+   are pulled into "Before you go". Travel cost = zone lines crossed; an
+   enabled port type adds a 1-hop shortcut to any of its destinations.
+   Recomputed on every render, so ticking a step re-plans the route. ===== */
+let routePorts='both', routeDoNow=false, routeHideFinished=true;
+function setRoutePorts(v){routePorts=v;render()}
+function setRouteDoNow(v){routeDoNow=!!v;render()}
+function setRouteHideFinished(v){routeHideFinished=!!v;render()}
+const zoneAdj=(()=>{const m={};(typeof ZONE_EDGES!=='undefined'?ZONE_EDGES:[]).forEach(([a,b])=>{(m[a]=m[a]||[]).push(b);(m[b]=m[b]||[]).push(a)});return m})();
+function stepZone(s){return (typeof STEP_ZONES!=='undefined'&&STEP_ZONES[s.class+'-'+s.step])||'Anywhere'}
+/* Direct prerequisites of a step: latest earlier producer of each hand-in
+   item + the step that spawns its NPC. Optional prerequisites don't gate. */
+function directPrereqs(s){
+ const idx=buildProgIdx(), out=new Set();
+ parseHandIn(s.handIn||'').forEach(p=>{
+  if(isNonItem(p.name))return;
+  const prod=idx.recv[s.class+'|'+pnorm(p.name)]||[];
+  const prev=prod.filter(x=>x<s.step).pop();
+  if(prev)out.add(s.class+'-'+prev);
+ });
+ const npc=pnorm(s.npc||'');
+ if(npc){
+  let spawner=0;
+  (DATA.steps||[]).forEach(t=>{
+   if(t.class!==s.class||t.step>=s.step)return;
+   const txt=pnorm((t.receive||'')+' '+(t.caution||''));
+   if(txt.includes('spawn')&&txt.includes(npc))spawner=t.step;
+  });
+  if(spawner)out.add(s.class+'-'+spawner);
+ }
+ return[...out].filter(k=>{const [c,n]=k.split('-');const t=(DATA.steps||[]).find(x=>x.class===c&&x.step===+n);return t&&!isOptionalStep(t)});
+}
+/* Shortest walk (zone lines) between zones; returns {cost,path} or null. */
+function walkPath(from,to){
+ if(from===to)return{cost:0,path:[from]};
+ if(!zoneAdj[from]||!zoneAdj[to])return null;
+ const prev={[from]:null}, q=[from];
+ while(q.length){
+  const z=q.shift();
+  for(const n of zoneAdj[z]||[]){
+   if(prev[n]!==undefined)continue;
+   prev[n]=z;
+   if(n===to){const path=[n];let c=z;while(c){path.unshift(c);c=prev[c]}return{cost:path.length-1,path}}
+   q.push(n);
+  }
+ }
+ return null;
+}
+/* Cheapest way from one zone to another given enabled ports.
+   Returns {cost, ports, lines, label} — cost counts ports as 1 hop. */
+function travel(from,to){
+ if(from===to)return{cost:0,ports:0,lines:0,label:'already here'};
+ const walk=walkPath(from,to);
+ let best=walk?{cost:walk.cost,ports:0,lines:walk.cost,label:walk.path.join(' → ')}:null;
+ const portSets=[];
+ if(routePorts==='both'||routePorts==='druid')portSets.push(['Druid port',typeof DRUID_PORTS!=='undefined'?DRUID_PORTS:[]]);
+ if(routePorts==='both'||routePorts==='wizard')portSets.push(['Wizard port',typeof WIZARD_PORTS!=='undefined'?WIZARD_PORTS:[]]);
+ for(const [name,dests] of portSets){
+  for(const d of dests){
+   const leg=walkPath(d,to);
+   if(!leg)continue;
+   const cost=1+leg.cost;
+   if(!best||cost<best.cost){
+    best={cost,ports:1,lines:leg.cost,label:name+' → '+d+(leg.cost?' then run '+leg.path.join(' → '):'')};
+   }
+  }
+ }
+ return best||{cost:999,ports:0,lines:0,label:'no known route — get there your own way'};
+}
+function sayChips(s){
+ const text=(s.handIn||'')+' '+(s.caution||'');
+ const phrases=new Set();
+ let m;const re=/(?:say|says|reply|ask|hail[^']*?say)\s*['‘]([^'’]{2,60})['’]/gi;
+ while((m=re.exec(text)))phrases.add(m[1].trim());
+ return[...phrases].map(p=>`<button type="button" class="saychip" data-say="${esc(p)}" onclick="copySay(this)" title="Copy /say line">/say ${esc(p)}</button>`).join(' ');
+}
+function copySay(el){
+ const p=el.getAttribute('data-say')||'';
+ const done=()=>{const old=el.textContent;el.textContent='Copied!';setTimeout(()=>{el.textContent=old},1500)};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText('/say '+p).then(done).catch(()=>{});
+}
+function routeStepRow(s){
+ const done=!!stepsDone[stepKey(s)];
+ const bits=[s.handIn?esc(s.handIn):'',s.npc?'→ '+esc(s.npc):'',s.receive?'⇒ '+esc(s.receive):''].filter(Boolean).join(' ');
+ return `<div class="routestep${done?' done':''}"><input type="checkbox" class="check" ${done?'checked':''} onchange="toggleStep('${s.class}',${s.step})"><span class="badge">${s.class} ${s.step}</span> <b>${esc(s.action)}</b> ${bits} ${sayChips(s)}${s.caution?`<br><small style="color:var(--muted)">${esc(s.caution)}</small>`:''}</div>`;
+}
+function computeRoute(){
+ const classes=selClasses.size?[...selClasses]:EPICS.map(e=>e.class);
+ const all=(DATA.steps||[]).filter(s=>classes.includes(s.class));
+ const optional=all.filter(isOptionalStep);
+ let required=all.filter(s=>!isOptionalStep(s));
+ const prereq={};required.forEach(s=>{prereq[stepKey(s)]=directPrereqs(s)});
+ const ticked=k=>!!stepsDone[k];
+ let pool=required.filter(s=>!routeHideFinished||!ticked(stepKey(s)));
+ if(routeDoNow)pool=pool.filter(s=>!ticked(stepKey(s))&&prereq[stepKey(s)].every(ticked));
+ const byKey={};pool.forEach(s=>{byKey[stepKey(s)]=s});
+ const anyTime=pool.filter(s=>prereq[stepKey(s)].length===0);
+ const rest=pool.filter(s=>prereq[stepKey(s)].length>0);
+ // Before you go: ANY TIME steps grouped by zone, Anywhere first, then nearest-neighbor chain.
+ const beforeGroups={};anyTime.forEach(s=>{(beforeGroups[stepZone(s)]=beforeGroups[stepZone(s)]||[]).push(s)});
+ const before=[];let curZone=null;
+ const beforeZones=Object.keys(beforeGroups);
+ if(beforeGroups['Anywhere']){before.push({zone:'Anywhere',steps:beforeGroups['Anywhere'],travel:null});delete beforeGroups['Anywhere']}
+ while(Object.keys(beforeGroups).length){
+  let pick=null,pickTravel=null;
+  for(const z of Object.keys(beforeGroups)){
+   const t=curZone?travel(curZone,z):{cost:0,ports:0,lines:0,label:'start here'};
+   if(!pick||t.cost<pickTravel.cost){pick=z;pickTravel=t}
+  }
+  before.push({zone:pick,steps:beforeGroups[pick],travel:curZone?pickTravel:null});
+  curZone=pick;delete beforeGroups[pick];
+ }
+ // Main route: repeatedly place every available step in the cheapest-to-reach zone.
+ const placed=new Set(anyTime.map(stepKey));
+ const remaining=new Map(rest.map(s=>[stepKey(s),s]));
+ const stops=[];
+ let guard=0;
+ while(remaining.size&&guard++<2000){
+  const available=[...remaining.values()].filter(s=>prereq[stepKey(s)].every(k=>ticked(k)||placed.has(k)||!byKey[k]));
+  const cand=available.length?available:[...remaining.values()];
+  const zones=[...new Set(cand.map(stepZone))];
+  let pick=null,pickTravel=null,pickCount=-1;
+  for(const z of zones){
+   if(z==='Anywhere'){pick=z;pickTravel={cost:0,ports:0,lines:0,label:'anywhere'};break}
+   const t=curZone?travel(curZone,z):{cost:0,ports:0,lines:0,label:'start here'};
+   const cnt=cand.filter(s=>stepZone(s)===z).length;
+   if(!pick||t.cost<pickTravel.cost||(t.cost===pickTravel.cost&&cnt>pickCount)){pick=z;pickTravel=t;pickCount=cnt}
+  }
+  // Place available steps in the picked zone, dependency order first.
+  const here=cand.filter(s=>stepZone(s)===pick).sort((a,b)=>a.class.localeCompare(b.class)||a.step-b.step);
+  const ordered=[];const hereKeys=new Set(here.map(stepKey));
+  let progress=true;
+  while(here.length&&progress){
+   progress=false;
+   for(let i=here.length-1;i>=0;i--){
+    if(prereq[stepKey(here[i])].every(k=>!hereKeys.has(k)||placed.has(k))){
+     ordered.push(here[i]);placed.add(stepKey(here[i]));hereKeys.delete(stepKey(here[i]));here.splice(i,1);progress=true;
+    }
+   }
+  }
+  here.forEach(s=>{ordered.push(s);placed.add(stepKey(s))});
+  ordered.forEach(s=>remaining.delete(stepKey(s)));
+  const lastStop=stops[stops.length-1];
+  if(lastStop&&lastStop.zone===pick)lastStop.steps.push(...ordered);
+  else stops.push({zone:pick,steps:ordered,travel:curZone&&pick!=='Anywhere'?pickTravel:null});
+  if(pick!=='Anywhere')curZone=pick;
+ }
+ const allStops=[...before,...stops];
+ const summary={
+  stops:allStops.filter(st=>st.zone!=='Anywhere').length,
+  ports:allStops.reduce((a,st)=>a+(st.travel?st.travel.ports:0),0),
+  lines:allStops.reduce((a,st)=>a+(st.travel?st.travel.lines:0),0),
+  steps:pool.length
+ };
+ return{before,stops,optional:optional.filter(s=>!routeHideFinished||!ticked(stepKey(s))),summary,classes};
+}
+function renderRoute(){
+ const el=document.getElementById('viewRoute');if(!el)return;
+ const r=computeRoute();
+ const sel=(v,label)=>`<option value="${v}"${routePorts===v?' selected':''}>${label}</option>`;
+ let html=`<p class="sub">Least-travel order for the epics you've picked above (none picked = all 16). Optional steps stay off the route. Tick a step and the route re-plans itself.</p>
+ <div class="routecontrols">
+ <label><strong>Ports I can use:</strong> <select onchange="setRoutePorts(this.value)">${sel('both','Druid + Wizard')}${sel('druid','Druid only')}${sel('wizard','Wizard only')}${sel('none','No ports — run it all')}</select></label>
+ <label><input type="checkbox" ${routeDoNow?'checked':''} onchange="setRouteDoNow(this.checked)"> Only steps I can do now</label>
+ <label><input type="checkbox" ${routeHideFinished?'checked':''} onchange="setRouteHideFinished(this.checked)"> Hide finished</label>
+ </div>
+ <p class="sub"><strong>${r.summary.steps} step(s)</strong> · ${r.summary.stops} stop(s) · ${r.summary.ports} port(s) · ${r.summary.lines} zone line(s)${routeDoNow?' — showing only steps you can do now':''}</p>`;
+ let n=0;
+ const stopCard=(st,heading)=>{
+  const title=st.zone==='Anywhere'?'Anywhere — drops & shopping':esc(st.zone);
+  const how=st.travel&&st.travel.label!=='already here'?`<div class="sub">🧭 ${esc(st.travel.label)}</div>`:'';
+  return `<div class="card"><h3>${heading} — ${title}</h3>${how}${st.steps.map(routeStepRow).join('')}</div>`;
+ };
+ if(r.before.length){
+  html+=`<h3 style="margin:14px 0 6px">Before you go — no prerequisites, grab these any time</h3>`;
+  r.before.forEach(st=>{html+=stopCard(st,st.zone==='Anywhere'?'Before you go':'Stop '+(++n))});
+ }
+ if(r.stops.length){
+  html+=`<h3 style="margin:14px 0 6px">The route — do everything at each stop before you move on</h3>`;
+  r.stops.forEach(st=>{html+=stopCard(st,'Stop '+(++n))});
+ }
+ if(!r.before.length&&!r.stops.length)html+=`<div class="card"><p class="sub">✅ Nothing left on the route for the chosen epics${routeDoNow?' that you can do right now':''}.</p></div>`;
+ if(r.optional.length){
+  html+=`<details class="pub-details"><summary>Optional — not on the route (${r.optional.length})</summary><div class="card">${r.optional.map(routeStepRow).join('')}</div></details>`;
+ }
+ el.innerHTML=html;
+}
 
 // Initial render now that the standalone tracker has loaded.
 render();
