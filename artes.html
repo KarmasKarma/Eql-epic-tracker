@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Louie's Pub — Artes &amp; New Kunark Abilities</title>
+<meta name="description" content="Free EverQuest Legends Artes tracker: Summoner, Triumvirate and Unyielding kill checklists with zones and waypoints, plus Bifurcation, Anchored and Weapon Affinity book locations in Cabilis.">
+<meta name="keywords" content="EverQuest Legends, EQL, Artes, Summoner Arte, Triumvirate, Unyielding, Bifurcation, Rulers of Kunark, forbidden scribe">
+<meta property="og:title" content="Louie's Pub — Artes &amp; New Kunark Abilities">
+<meta property="og:description" content="Check off the 18 Arte boss kills with zone and waypoint next to each target, and track the new Kunark stance/invocation books.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://karmaskarma.github.io/Eql-epic-tracker/artes.html">
+<link rel="canonical" href="https://karmaskarma.github.io/Eql-epic-tracker/artes.html">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/pub.css">
+</head>
+<body>
+<header class="hero"><div class="hero-art"><div class="wrap hero-inner">
+<p class="pub-kicker">EVERQUEST LEGENDS • EPIC PROGRESSION TRACKER</p><h1>Louie’s Pub</h1>
+<p class="sub">A warm hearth for your next adventure.</p>
+</div></div></header>
+<nav class="pub-nav" aria-label="Main navigation"><div class="wrap"><a id="navEpics" href="index.html">⚔ Epics</a><a id="navCabilis" href="cabilis.html">Cabilis</a><a id="navArtes" href="artes.html" aria-current="page">Artes</a><a id="navZones" href="index.html#zones">Zones</a><a id="navMuse" href="muse.html">Muse</a></div></nav>
+<div class="wrap">
+<section class="pub-dashboard" aria-label="Artes progress"><div class="pub-section-heading"><div><h2>Artes &amp; new Kunark abilities</h2><p class="sub">The rule-breaking quests from Rulers of Kunark. Tick each kill as you get it — progress saves in this browser.</p></div></div>
+<div id="artesOverall" class="stats"></div></section>
+
+<div class="banner"><strong>How Artes work:</strong> Artes came with <strong>Rulers of Kunark</strong> (Dec 8, 2026). An Arte is a combination fighting style that needs the right class mix in your loadout. While an Arte is active it <strong>suppresses your Stance and Invocation</strong> benefits in exchange for a much stronger effect, and you can only run <strong>one Arte at a time</strong>.</div>
+<div class="banner"><strong>Where it all starts:</strong> every Arte quest and every new book below comes from <strong>a forbidden scribe</strong> in <strong>Cabilis</strong> — southwest region, waypoint <strong>(-101, 638)</strong>, in the catacomb maze past the necromancers. Buy the <em>Treatise</em> book, read it to start that Arte's kill quest. If the <em>Teachings</em> books don't show in the merchant window, uncheck <strong>“Show only items I can use”</strong> at the bottom left.</div>
+
+<div id="artesCards"></div>
+
+<h2 style="margin-top:30px">One trip, three Artes</h2>
+<div class="banner">Shared stops: <strong>Temple of Droga</strong>, <strong>Karnor's Castle</strong> and <strong>The Ruins of Sebilis</strong> each hold one kill for <strong>all three</strong> Artes, and <strong>City of Mist</strong> holds two. Kills in a shared zone carry a badge naming the other Artes that stop there — clear the zone once and advance every quest.</div>
+<div id="artesTrips"></div>
+
+<h2 style="margin-top:30px">Book-buy abilities — no kill quest</h2>
+<p class="sub">These three are learned straight from <em>Teachings</em> books sold by the same forbidden scribe in Cabilis <strong>(-101, 638)</strong>. Tick each one when you've learned it.</p>
+<div id="artesBooks"></div>
+
+<h2 style="margin-top:30px">Summoner vs Bifurcation — which pet setup?</h2>
+<div id="artesCompare"></div>
+
+<h2 style="margin-top:30px">Other new Kunark quest families</h2>
+<div class="pub-cards">
+<a class="pub-card" href="index.html" style="text-decoration:none"><span class="pub-card-top"><strong>Epic quests</strong></span><span class="pub-reward">All 16 class epics arrived with Kunark — full checklists, drops, walkthrough and least-travel route.</span><small>Open the Epics page →</small></a>
+<a class="pub-card" href="cabilis.html" style="text-decoration:none"><span class="pub-card-top"><strong>Trials of Cabilis</strong></span><span class="pub-reward">The 6 Cabilis class “pseudo-Epic” quest lines — Pride of the Legion, Greenmist, Whistling Fists and more.</span><small>Open the Cabilis page →</small></a>
+</div>
+
+<details class="controls pub-details" style="margin-top:24px"><summary>Manage saved progress</summary>
+<div class="modebtns">
+<button onclick="resetArtes()" style="border-color:var(--red);color:var(--red)">Reset Artes progress</button>
+</div>
+</details>
+
+<div class="art-band" aria-hidden="true"></div>
+<p class="sub" style="margin-top:24px">Data: <a href="https://eqlwiki.com/Artes" target="_blank" rel="noopener">EQL Wiki — Stances, Invocations &amp; Artes</a>, the official <a href="https://www.everquestlegends.com/news/eql-artes-kunark-feature" target="_blank" rel="noopener">Artes announcement</a>, and the Dec 8 / Dec 15, 2026 patch notes. Waypoints are wiki-documented spawn locations; where no location is documented yet, the kill says so — never guessed.</p>
+<details class="pub-details"><summary>About this page — what's verified and what isn't</summary>
+<p style="color:var(--muted);margin:0 0 10px">The kill checklists, the scribe's location and book list, and the Summoner/Bifurcation rules are documented post-launch. The exact numbers for <strong>Triumvirate</strong>, <strong>Unyielding</strong> and <strong>Bifurcation</strong> are wiki/client text and are <strong>not yet verified in game by Louie's Pub</strong> — treat them as likely, not proven, same as our formula-derived slider stats.</p>
+<p style="color:var(--muted);margin:0 0 10px">Still unknown: book prices, faction needed to buy from the scribe, whether unlocks are per character or account-wide, whether they survive reincarnation, kill order and group credit, and any Arte upkeep costs. If you test any of these, tell us and we'll update the page.</p>
+<p style="color:var(--muted);margin:0 0 10px">Fan-made tracker. Not affiliated with, endorsed by, or connected to Daybreak Game Company. EverQuest is a trademark of Daybreak Game Company. The banner art is original work made for this tracker.</p>
+<p style="color:var(--muted);margin:0">Found a mistake, a missing waypoint, or a wrong zone? <a href="mailto:louiecorrections@yahoo.com?subject=EQL%20Artes%20Tracker%20feedback">Email feedback about this tracker</a> · <a href="index.html">Louie's Pub</a></p>
+</details>
+</div>
+<script src="js/artes.js"></script>
+</body>
+</html>
