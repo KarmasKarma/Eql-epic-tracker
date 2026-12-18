@@ -5,6 +5,25 @@
    Progress in localStorage under its own key. */
 const ARTES_LS='eql-artes-v1';
 let artesDone={}; try{artesDone=JSON.parse(localStorage.getItem(ARTES_LS)||'{}')}catch(e){artesDone={}}
+
+// Click-to-copy waypoint: copies "/way x, y" ready to paste in game (Ctrl+V).
+function copyWay(el){
+ const t=el.getAttribute('data-way');if(!t)return;
+ const done=()=>{const o=el.textContent;el.textContent='Copied '+t;setTimeout(()=>{el.textContent=o},1400)};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done).catch(()=>{});
+}
+function wayBtn(coords){
+ return '<button type="button" class="saychip waychip" data-way="/way '+coords+'" onclick="copyWay(this)" title="Copy /way '+coords+' — paste in game with Ctrl+V">/way '+coords+'</button>';
+}
+function locHtml(loc){
+ if(!loc)return 'waypoint not documented yet';
+ const pairs=[...String(loc).matchAll(/(-?\d+)\s*,\s*(-?\d+)/g)].map(m=>m[1]+', '+m[2]);
+ if(!pairs.length)return esc(loc);
+ const label=String(loc).replace(/\(?-?\d+\s*,\s*-?\d+\)?(\s*\/\s*)?/g,'').replace(/\s+/g,' ').trim();
+ return (label?esc(label)+' ':'')+pairs.map(wayBtn).join(' ');
+}
+const SCRIBE_WAY=wayBtn('-101, 638');
+
 function saveArtes(){try{localStorage.setItem(ARTES_LS,JSON.stringify(artesDone))}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
@@ -80,14 +99,14 @@ function renderArtes(){
     +'<input type="checkbox" '+(done?'checked ':'')+'onchange="toggleArteKill(\''+a.id+'\','+(i+1)+',this.checked)">'
     +'<span class="arte-kill-main"><strong>'+(i+1)+'. '+esc(k.n)+'</strong>'
     +' <span class="arte-zone">'+esc(k.zone)+'</span>'
-    +' <span class="arte-loc">'+(k.loc?'waypoint '+esc(k.loc):'waypoint not documented yet')+'</span>'
+    +' <span class="arte-loc">'+locHtml(k.loc)+'</span>'
     +(shared?' <span class="badge kunark">'+esc(shared)+'</span>':'')
     +(k.note?'<small>'+esc(k.note)+'</small>':'')
     +'</span></label>';
   }).join('');
   return '<section class="card arte-card" aria-label="'+esc(a.name)+'">'
    +'<h3>'+esc(a.name)+' <span class="reward">'+p.got+' / '+p.need+' kills</span></h3>'
-   +'<p class="sub">'+esc(a.classes)+' · Start: buy <strong>'+esc(a.book)+'</strong> from a forbidden scribe, Cabilis <strong>(-101, 638)</strong>, and read it.</p>'
+   +'<p class="sub">'+esc(a.classes)+' · Start: buy <strong>'+esc(a.book)+'</strong> from a forbidden scribe, Cabilis '+SCRIBE_WAY+', and read it.</p>'
    +'<p>'+a.effect+'</p>'
    +'<div class="bar"><i style="width:'+p.pct+'%"></i></div>'
    +'<div class="arte-kills">'+rows+'</div></section>';
@@ -107,7 +126,7 @@ function renderArtes(){
   const done=!!artesDone['book-'+b.id];
   return '<section class="card arte-card" aria-label="'+esc(b.name)+'">'
    +'<h3>'+esc(b.name)+(done?' <span class="reward">learned ✓</span>':'')+'</h3>'
-   +'<p class="sub">'+esc(b.classes)+' · Book: <strong>'+esc(b.book)+'</strong> — a forbidden scribe, Cabilis <strong>(-101, 638)</strong></p>'
+   +'<p class="sub">'+esc(b.classes)+' · Book: <strong>'+esc(b.book)+'</strong> — a forbidden scribe, Cabilis '+SCRIBE_WAY+'</p>'
    +'<p>'+b.effect+'</p>'
    +'<label class="arte-kill'+(done?' done':'')+'"><input type="checkbox" '+(done?'checked ':'')
    +'onchange="toggleArteBook(\''+b.id+'\',this.checked)"><span class="arte-kill-main"><strong>Learned</strong></span></label></section>';

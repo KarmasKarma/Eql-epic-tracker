@@ -28,3 +28,15 @@ if(document.getElementById('viewEpic')){
  document.getElementById('navZones').addEventListener('click',e=>{e.preventDefault();try{history.replaceState(null,'','#zones')}catch(_){/* sandboxed viewers (file preview) have no usable history — navigation must still proceed */}setView('zone');document.querySelector('.findbar').scrollIntoView({block:'start'});});
  document.getElementById('navEpics').addEventListener('click',e=>{e.preventDefault();try{history.replaceState(null,'',location.pathname+location.search)}catch(_){/* see above */}view='epic';pubAllItems=false;selClasses.clear();document.getElementById('search').value='';render();window.scrollTo(0,0);});
 }
+// Click-to-copy waypoint: copies "/way x, y" ready to paste in game (Ctrl+V).
+function copyWay(el){
+ const t=el.getAttribute('data-way');if(!t)return;
+ const done=()=>{const o=el.textContent;el.textContent='Copied '+t;setTimeout(()=>{el.textContent=o},1400)};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done).catch(()=>{});
+}
+function wayChip(wp){
+ const m=String(wp||'').match(/-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?(?:\s*,\s*-?\d+(?:\.\d+)?)?/);
+ if(!m)return wp?'<br><small>'+esc(wp)+'</small>':'';
+ const coords=m[0].replace(/\s+/g,' ');
+ return '<br><button type="button" class="saychip waychip" data-way="/way '+coords+'" onclick="copyWay(this)" title="Copy /way '+coords+' — paste in game with Ctrl+V">/way '+coords+'</button>';
+}

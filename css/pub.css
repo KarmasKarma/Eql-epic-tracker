@@ -54,3 +54,5 @@ header.hero{background:#211814}.hero-art{min-height:165px;background-color:#241c
 .arte-kill.done{opacity:.62}
 .arte-kill.done strong{text-decoration:line-through}
 .arte-compare td:first-child{color:var(--gold);font-weight:650;white-space:nowrap}
+.waychip{margin-left:0;font-family:monospace}
+.arte-loc .waychip{margin-left:4px}
