@@ -13,7 +13,7 @@ function copyWay(el){
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done).catch(()=>{});
 }
 function wayBtn(coords){
- return '<button type="button" class="saychip waychip" data-way="/way '+coords+'" onclick="copyWay(this)" title="Copy /way '+coords+' — paste in game with Ctrl+V">/way '+coords+'</button>';
+ return '<button type="button" class="saychip waychip" data-way="/way '+coords+'" onclick="copyWay(this);event.preventDefault();event.stopPropagation()" title="Copy /way '+coords+' — paste in game with Ctrl+V">/way '+coords+'</button>';
 }
 function locHtml(loc){
  if(!loc)return 'waypoint not documented yet';
@@ -81,6 +81,97 @@ function toggleArteKill(id,n,checked){artesDone[id+'-'+n]=!!checked;if(!checked)
 function toggleArteBook(id,checked){artesDone['book-'+id]=!!checked;if(!checked)delete artesDone['book-'+id];saveArtes();renderArtes()}
 function resetArtes(){if(typeof confirm==='function'&&!confirm('Reset all Artes progress?'))return;artesDone={};saveArtes();renderArtes()}
 
+/* ===== Least-running route for all 3 Artes together (Dec 18) =====
+   Reuses the Route tab's zone graph (js/route-data.js): zone line = 1 hop,
+   druid/wizard port = 1 hop. Player-confirmed in game: each Arte quest
+   shows only ONE step at a time — kills count only in book order per Arte,
+   you cannot kill ahead. So the route is the exact least-hops interleave
+   of the three ordered sequences (Dijkstra over state = next step of each
+   Arte + current zone, starting Cabilis; ties break toward fewer ports).
+   Only the next unlocked kill of each Arte is ever offered. */
+const ARTE_ZONE_ALIAS={'The Ruins of Sebilis':'Old Sebilis','Crypt of Dalnir':'Dalnir'};
+const ARTE_ZONE_DISPLAY={'Old Sebilis':'The Ruins of Sebilis','Dalnir':'Crypt of Dalnir','Cabilis East':'Cabilis'};
+function arteZoneNode(z){return ARTE_ZONE_ALIAS[z]||z}
+function arteZoneName(z){return ARTE_ZONE_DISPLAY[z]||z}
+const arteAdj=(()=>{const m={};(typeof ZONE_EDGES!=='undefined'?ZONE_EDGES:[]).forEach(([a,b])=>{(m[a]=m[a]||[]).push(b);(m[b]=m[b]||[]).push(a)});return m})();
+function arteWalk(from,to){
+ if(from===to)return{cost:0,path:[from]};
+ if(!arteAdj[from]||!arteAdj[to])return null;
+ const prev={[from]:null},q=[from];
+ while(q.length){
+  const z=q.shift();
+  for(const n of arteAdj[z]||[]){
+   if(prev[n]!==undefined)continue;
+   prev[n]=z;
+   if(n===to){const path=[n];let c=z;while(c){path.unshift(c);c=prev[c]}return{cost:path.length-1,path}}
+   q.push(n);
+  }
+ }
+ return null;
+}
+/* Cheapest leg between zones; label says how, and what a no-port run looks like. */
+function arteTravel(from,to){
+ if(from===to)return{cost:0,ports:0,lines:0,label:'already here'};
+ const walk=arteWalk(from,to);
+ let best=walk?{cost:walk.cost,ports:0,lines:walk.cost,
+   label:'run '+walk.path.map(arteZoneName).join(' → ')}:null;
+ const portSets=[['Druid port',typeof DRUID_PORTS!=='undefined'?DRUID_PORTS:[]],
+                 ['Wizard port',typeof WIZARD_PORTS!=='undefined'?WIZARD_PORTS:[]]];
+ for(const [name,dests] of portSets){
+  for(const d of dests){
+   const leg=arteWalk(d,to);
+   if(!leg)continue;
+   const cost=1+leg.cost;
+   if(!best||cost<best.cost){
+    best={cost,ports:1,lines:leg.cost,
+      label:name+' → '+arteZoneName(d)+(leg.cost?' then run '+leg.path.map(arteZoneName).join(' → '):'')
+        +(walk?' (no port? run '+walk.path.map(arteZoneName).join(' → ')+', '+walk.cost+' zone lines)'
+              :' (no land route in our zone graph — port needed)')};
+   }
+  }
+ }
+ return best||{cost:999,ports:0,lines:0,label:'no known route — get there your own way'};
+}
+function arteRoute(){
+ /* Dijkstra: state = (next step index per Arte, current zone node).
+    Cost is lexicographic (hops, ports). */
+ const start={idx:[0,0,0],zone:'Cabilis East',from:'Cabilis',hops:0,ports:0,lines:0,steps:[]};
+ const keyOf=st=>st.idx.join(',')+'|'+st.zone;
+ const best={[keyOf(start)]:[0,0]};
+ const pq=[start];
+ let done=null;
+ while(pq.length){
+  pq.sort((x,y)=>x.hops-y.hops||x.ports-y.ports);
+  const cur=pq.shift();
+  const bk=best[keyOf(cur)];
+  if(bk&&(cur.hops>bk[0]||(cur.hops===bk[0]&&cur.ports>bk[1])))continue;
+  if(cur.idx.every(n=>n===6)){done=cur;break}
+  ARTES.forEach((arte,ai)=>{
+   const n=cur.idx[ai];
+   if(n>=6)return;
+   const kill=arte.kills[n],node=arteZoneNode(kill.zone);
+   const t=arteTravel(cur.zone,node);
+   const ns={idx:cur.idx.slice(),zone:node,from:kill.zone,
+     hops:cur.hops+t.cost,ports:cur.ports+t.ports,lines:cur.lines+t.lines,
+     steps:cur.steps.concat([{arte,num:n+1,kill,zone:kill.zone,from:cur.from,travel:t}])};
+   ns.idx[ai]++;
+   const k=keyOf(ns),old=best[k];
+   if(!old||ns.hops<old[0]||(ns.hops===old[0]&&ns.ports<old[1])){best[k]=[ns.hops,ns.ports];pq.push(ns)}
+  });
+ }
+ const steps=done?done.steps:[];
+ /* Group consecutive kills in the same zone into one stop. */
+ const stops=[];
+ steps.forEach((st,i)=>{
+  const last=stops[stops.length-1];
+  if(last&&last.zone===st.zone){last.kills.push(st);last.lastStep=i+1}
+  else stops.push({zone:st.zone,from:st.from,travel:st.travel,firstStep:i+1,lastStep:i+1,kills:[st]});
+ });
+ return{steps,stops,
+  lines:steps.reduce((sum,st)=>sum+st.travel.lines,0),
+  ports:steps.reduce((sum,st)=>sum+st.travel.ports,0)};
+}
+
 function renderArtes(){
  const totalKills=ARTES.reduce((s,a)=>s+a.kills.length,0);
  const gotKills=ARTES.reduce((s,a)=>s+arteProgress(a).got,0);
@@ -89,6 +180,31 @@ function renderArtes(){
  if(ov)ov.innerHTML='<div class="stat"><b>'+gotKills+' / '+totalKills+'</b><span>Arte kills</span></div>'
   +ARTES.map(a=>{const p=arteProgress(a);return '<div class="stat"><b>'+p.got+' / '+p.need+'</b><span>'+esc(a.name)+'</span></div>'}).join('')
   +'<div class="stat"><b>'+gotBooks+' / '+ARTE_BOOKS.length+'</b><span>Books learned</span></div>';
+
+ const routeEl=document.getElementById('artesRoute');
+ if(routeEl){
+  const r=arteRoute();
+  routeEl.innerHTML='<p class="sub"><strong>18 steps</strong> · '+r.stops.length+' stops · '
+   +r.lines+' zone lines · '+r.ports+' ports — Cabilis out to '+esc(r.stops[r.stops.length-1].zone)+'. Least hops on the zone graph while respecting each quest\'s unlock order.</p>'
+   +r.stops.map((st,si)=>{
+    const rows=st.kills.map((entry,ki)=>{
+     const {arte,num,kill}=entry;
+     const done=!!artesDone[arte.id+'-'+num];
+     return '<label class="arte-kill'+(done?' done':'')+'">'
+      +'<input type="checkbox" '+(done?'checked ':'')+'onchange="toggleArteKill(\''+arte.id+'\','+num+',this.checked)">'
+      +'<span class="arte-kill-main"><strong>Step '+(st.firstStep+ki)+'. '+esc(kill.n)+'</strong>'
+      +' <span class="badge kunark">'+esc(arte.name.replace(' Arte',''))+' #'+num+'</span>'
+      +' <span class="arte-loc">'+locHtml(kill.loc)+'</span>'
+      +(kill.note?'<small>'+esc(kill.note)+'</small>':'')
+      +'</span></label>';
+    }).join('');
+    return '<section class="card arte-card" aria-label="Stop '+(si+1)+': '+esc(st.zone)+'">'
+     +'<h3>Stop '+(si+1)+' — '+esc(st.zone)+' <span class="reward">Step'+(st.firstStep===st.lastStep?' '+st.firstStep:'s '+st.firstStep+'–'+st.lastStep)+'</span></h3>'
+     +'<p class="sub">From '+esc(st.from)+': '+esc(st.travel.label)+'</p>'
+     +(st.zone==='Howling Stones'?'<p class="sub"><strong>Key needed:</strong> Howling Stones requires the Charasis key — get it before this stop.</p>':'')
+     +'<div class="arte-kills">'+rows+'</div></section>';
+   }).join('');
+ }
 
  const cards=document.getElementById('artesCards');
  if(cards)cards.innerHTML=ARTES.map(a=>{
