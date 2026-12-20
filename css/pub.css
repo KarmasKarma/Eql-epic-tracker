@@ -56,3 +56,7 @@ header.hero{background:#211814}.hero-art{min-height:165px;background-color:#241c
 .arte-compare td:first-child{color:var(--gold);font-weight:650;white-space:nowrap}
 .waychip{margin-left:0;font-family:monospace}
 .arte-loc .waychip{margin-left:4px}
+.collection-set>summary{cursor:pointer}
+.collection-set>summary h3{display:inline}
+.collection-set>summary .bar{margin-bottom:0}
+.collection-set[open]>summary .bar{margin-bottom:8px}

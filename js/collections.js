@@ -5,6 +5,11 @@
    Progress in localStorage under its own key. */
 const COLLECTIONS_LS='eql-collections-v1';
 let collectionsDone={}; try{collectionsDone=JSON.parse(localStorage.getItem(COLLECTIONS_LS)||'{}')}catch(e){collectionsDone={}}
+/* Which set checklists are expanded. Session-only (not saved): every set
+   starts collapsed on page load, matching the who-drops-what preference.
+   Tracked so re-rendering after a tick doesn't slam an open set shut. */
+let collectionsOpen={};
+function setCollectionOpen(id,open){collectionsOpen[id]=!!open}
 
 // Click-to-copy waypoint: copies "/way y, x" ready to paste in game (Ctrl+V).
 function copyWay(el){
@@ -108,12 +113,14 @@ function renderCollections(){
    +(ch.note?'<p class="sub">'+ch.note+'</p>':'')
    +ch.pages.map(page=>{
      const p=pageProgress(page);
-     return '<section class="card arte-card" aria-label="'+esc(page.name)+'">'
-      +'<h3>'+esc(page.name)+(page.cls?' <span class="badge kunark">'+esc(page.cls)+'</span>':'')
+     return '<details class="card arte-card collection-set" data-set="'+page.id+'"'
+      +(collectionsOpen[page.id]?' open':'')
+      +' ontoggle="setCollectionOpen(\''+page.id+'\',this.open)" aria-label="'+esc(page.name)+'">'
+      +'<summary><h3>'+esc(page.name)+(page.cls?' <span class="badge kunark">'+esc(page.cls)+'</span>':'')
       +' <span class="reward">'+p.got+' / '+p.need+' pieces'+(p.got===p.need?' — page complete ✓':'')+'</span></h3>'
+      +'<div class="bar"><i style="width:'+p.pct+'%"></i></div></summary>'
       +(page.note?'<p class="sub">'+page.note+'</p>':'')
-      +'<div class="bar"><i style="width:'+p.pct+'%"></i></div>'
-      +'<div class="arte-kills">'+page.items.map((it,i)=>itemRow(page,it,i)).join('')+'</div></section>';
+      +'<div class="arte-kills">'+page.items.map((it,i)=>itemRow(page,it,i)).join('')+'</div></details>';
     }).join('');
  }).join('');
 }
