@@ -27,12 +27,12 @@
 
 <details class="controls pub-details"><summary>Inventory, expansion & saved progress</summary>
 <p class="sub">One combined checklist (227 rows · 250 pieces).</p>
-<h2 style="margin-top:16px">1. Import your inventory (optional)</h2>
-<p class="sub">In game, run <code>/outputfile inventory</code>, then drop the <strong>inventory.txt</strong> file below. Matching items get marked collected. A new inventory snapshot replaces existing collected-item counts; export progress first if needed.</p>
-<div id="drop" style="border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--muted)">Drag &amp; drop inventory.txt here<br><br><input type="file" id="invFile" accept=".txt,.csv"></div>
-<details style="margin-top:10px"><summary>Paste inventory text instead</summary>
-<textarea id="invPaste" placeholder="Paste the contents of inventory.txt here…"></textarea>
-<button onclick="importPaste()" style="margin-top:8px">Import pasted inventory</button></details>
+<h2 style="margin-top:16px">1. Import your inventory or achievements (optional)</h2>
+<p class="sub">In game, run <code>/outputfile inventory</code> and <code>/outputfile achievements</code>, then drop either file below — it works out which is which. Inventory marks matching items collected (a new snapshot replaces existing counts; export progress first if needed). A completed epic achievement ticks that whole epic, permanently. Files are read on your computer and not sent anywhere.</p>
+<div id="drop" style="border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--muted)">Drag &amp; drop inventory or achievements file here<br><br><input type="file" id="invFile" accept=".txt,.csv"></div>
+<details style="margin-top:10px"><summary>Paste file text instead</summary>
+<textarea id="invPaste" placeholder="Paste the contents of the inventory or achievements file here…"></textarea>
+<button onclick="importPaste()" style="margin-top:8px">Import pasted text</button></details>
 <p id="invMsg" style="color:var(--cyan);min-height:20px"></p>
 <div class="modebtns">
 <button onclick="clearFilters()">Show all classes</button>
@@ -95,6 +95,7 @@
 <p style="color:var(--muted);margin:0">Found a mistake, a missing item, or a wrong zone? <a href="mailto:louiecorrections@yahoo.com?subject=EQL%20Epic%20Tracker%20feedback">Email feedback about this tracker</a></p>
 </details>
 </div>
+<script src="js/game-import.js"></script>
 <script src="js/data.js"></script>
 <script src="js/route-data.js"></script>
 <script src="js/pub.js"></script>

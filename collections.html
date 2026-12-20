@@ -33,6 +33,15 @@
 </ol>
 <p style="margin:8px 0 0">Rewards are achievements, titles/cosmetics and ornamentation tokens from the meta books — no power. This page tracks the <strong>Kunark book only</strong> (3 chapters, 30 pages, 120 pieces). The Classic book is coming next.</p></div>
 
+<details class="controls pub-details" style="margin-top:24px"><summary>Auto-check from your game files (achievements + inventory)</summary>
+<p class="sub">In game, run <code>/outputfile achievements</code> and <code>/outputfile inventory</code> (open Dragon's Hoard at a banker first), then drop either file below — it works out which is which. A completed Collections achievement ticks its whole page <strong>permanently</strong>, even if you later give the piece away. Inventory ticks pieces you currently hold. Files are read on your computer and not sent anywhere.</p>
+<div id="collectionsDrop" style="border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--muted)">Drag &amp; drop achievements or inventory file here<br><br><input type="file" id="collectionsImportFile" accept=".txt,.csv" multiple></div>
+<details style="margin-top:10px"><summary>Paste file text instead</summary>
+<textarea id="collectionsImportPaste" placeholder="Paste the contents of the achievements or inventory file here…"></textarea>
+<button onclick="importCollectionsPaste()" style="margin-top:8px">Import pasted text</button></details>
+<p id="collectionsImportMsg" style="color:var(--cyan);min-height:20px"></p>
+</details>
+
 <details class="pub-details" style="margin-top:30px"><summary><h2 style="display:inline;margin:0;font-size:20px">Who drops what</h2> — tap to show</summary>
 <div class="banner">The short version for Kunark class armor: <strong>Trakanon drops every breastplate</strong> and <strong>Venril Sathir drops every pair of legs</strong>. Helms, vambraces and bracers come from Sebilis frogloks and myconids; gauntlets and boots from named mobs in Karnor's Castle. The Iksar planar sets drop in the Plane of Hate and Plane of Fear. Epic weapons are quest rewards, not drops — see the <a href="index.html">Epics page</a>.</div>
 <div id="collectionsDrops"></div>
@@ -58,6 +67,7 @@
 <p style="color:var(--muted);margin:0">Found a mistake, a missing dropper, or a wrong zone? <a href="mailto:louiecorrections@yahoo.com?subject=EQL%20Collections%20Tracker%20feedback">Email feedback about this tracker</a> · <a href="index.html">Louie's Pub</a></p>
 </details>
 </div>
+<script src="js/game-import.js"></script>
 <script src="js/collections-data.js"></script>
 <script src="js/collections.js"></script>
 </body>

@@ -15,7 +15,7 @@ try {
   if(Object.keys(inventoryCounts).length) localStorage.setItem(LS_INV,JSON.stringify(inventoryCounts));
  }
 }catch(e){}
-function normName(s){return String(s||'').trim().replace(/\s+\+\d+\s*$/,'').trim().toLowerCase()}
+function normName(s){return normGameName(s)}
 function saveInventory(){try{localStorage.setItem(LS_INV,JSON.stringify(inventoryCounts))}catch(e){}}
 let have={}; try{have=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){have={}}
 const LS_STEPS='eql-epic-steps-v1';
@@ -351,18 +351,43 @@ function renderProgress(q){
  document.getElementById('viewProgress').innerHTML=html}
 function renderLuclin(){
  document.getElementById('luclin').innerHTML=`<div class="card">${THEAD.replace('Evidence','Why left out')}${EXCLUDED.map(it=>`<tr><td>—</td><td><b>${esc(it.item)}</b><br><span class="badge">${esc(it.class)}</span></td><td>${esc(it.zone)}</td><td>${esc(it.npc||'')}</td><td>${esc(it.method||'')}</td><td>${esc(it.excluded||'Luclin')}</td></tr>`).join('')}</tbody></table></div></div>`}
-function parseInventory(text){
- const counts={}; const ids={}; let lines=0;
- text.split(/\r?\n/).forEach(line=>{if(!line.trim())return;lines++;
-  const parts=line.split('\t');
-  let name='',qty=1,gid=0;
-  if(parts.length>=4&&parts[1]){name=parts[1].trim();gid=parseInt(parts[2],10)||0;qty=parseInt(parts[3],10)||1}
-  else if(parts.length>=2&&parts[1]){name=parts[1].trim()}
-  else{const m=line.trim().match(/^(.*?)(?:\s+x\s*(\d+))?$/i);name=m[1].trim();qty=m[2]?parseInt(m[2],10):1}
-  if(!name||name.toLowerCase()==='name')return;
-  const k=normName(name); counts[k]=(counts[k]||0)+qty;
-  if(gid>0)ids[k]={id:gid,name:name.trim().replace(/\s+\+\d+\s*$/,'').trim()}});
- return{counts,lines,ids}}
+function parseInventory(text){return parseInventoryCounts(text)}
+/* Epic achievements (eqldb client data, added Dec 8, 2026): every class
+   has "<Class> Epic 1.0" (Shadowknight one word) plus the Collections
+   page achievement "Collections: <Class> Epic" (Shadow Knight two
+   words). Either one Complete ticks the whole epic. Latched in
+   eql-epic-achievements-v1: re-importing never un-ticks. */
+const LS_EPIC_ACH='eql-epic-achievements-v1';
+const EPIC_ACH_NAMES={BRD:['Bard Epic 1.0','Collections: Bard Epic'],BST:['Beastlord Epic 1.0','Collections: Beastlord Epic'],BER:['Berserker Epic 1.0','Collections: Berserker Epic'],CLR:['Cleric Epic 1.0','Collections: Cleric Epic'],DRU:['Druid Epic 1.0','Collections: Druid Epic'],ENC:['Enchanter Epic 1.0','Collections: Enchanter Epic'],MAG:['Magician Epic 1.0','Collections: Magician Epic'],MNK:['Monk Epic 1.0','Collections: Monk Epic'],NEC:['Necromancer Epic 1.0','Collections: Necromancer Epic'],PAL:['Paladin Epic 1.0','Collections: Paladin Epic'],RNG:['Ranger Epic 1.0','Collections: Ranger Epic'],ROG:['Rogue Epic 1.0','Collections: Rogue Epic'],SHD:['Shadowknight Epic 1.0','Collections: Shadow Knight Epic'],SHM:['Shaman Epic 1.0','Collections: Shaman Epic'],WAR:['Warrior Epic 1.0','Collections: Warrior Epic'],WIZ:['Wizard Epic 1.0','Collections: Wizard Epic']};
+let epicAchDone={};try{epicAchDone=JSON.parse(localStorage.getItem(LS_EPIC_ACH)||'{}')}catch(e){epicAchDone={}}
+function applyEpicAchievement(cls){
+ DATA.steps.filter(st=>st.class===cls).forEach(st=>{stepsDone[stepKey(st)]=1});
+ INCLUDED.filter(i=>i.class===cls&&!isOptionalItem(i)).forEach(i=>{have[i.id]=i.need});
+}
+function applyAchievements(text){
+ const{complete,lines,noStates}=parseAchievements(text);
+ const done=[];
+ for(const cls in EPIC_ACH_NAMES){
+  if(EPIC_ACH_NAMES[cls].some(n=>complete.has(normGameName(n)))){
+   done.push(cls);
+   epicAchDone[cls]=1;
+   applyEpicAchievement(cls);
+  }
+ }
+ try{localStorage.setItem(LS_EPIC_ACH,JSON.stringify(epicAchDone))}catch(e){}
+ save();render();
+ const names=done.map(c=>epicOf[c]?epicOf[c].className+' ('+c+')':c);
+ document.getElementById('invMsg').textContent=done.length
+  ?('✅ Achievements imported: '+names.join(', ')+' epic(s) complete — all steps ticked. Achievement ticks latch; re-importing will not un-tick them.'+(noStates?' Note: this file had no Complete/Open markers, so listed names were taken as complete — format not yet verified against a real file.':''))
+  :('⚠️ No completed epic achievements found in '+lines+' line(s). In game run /outputfile achievements (no filter) and import that file.');
+ return done;
+}
+function importGameText(text,filename){
+ const kind=detectGameFile(text,filename);
+ if(kind==='achievements')return applyAchievements(text);
+ if(kind==='inventory')return applyInventory(text);
+ document.getElementById('invMsg').textContent='⚠️ Could not tell what that file is. Import the file from /outputfile inventory or /outputfile achievements.';
+}
 function applyInventory(text){
  const{counts,lines}=parseInventory(text); let rows=0,distinct=0;
  /* A re-imported inventory is the full truth: clear every previous item
@@ -374,16 +399,16 @@ function applyInventory(text){
   matchesRows.forEach(it=>{const v=Math.min(it.need,counts[k]);if(v>(have[it.id]||0)){have[it.id]=v;rows++}})});
  save();render();
  document.getElementById('invMsg').textContent=distinct?`✅ Inventory imported: previous counts cleared — this file is now the full record. ${distinct} item name(s) matched, ${rows} checklist row(s) set. Items not in this file were cleared. Note: if the same item is needed by two epics, your count was applied to each.`:`⚠️ No items matched. Read ${lines} line(s) — check this is an EQL /outputfile inventory file. ${Object.keys(counts).length?"Previous item counts were cleared by this inventory import.":"Nothing was cleared."}`}
-function importPaste(){const t=document.getElementById('invPaste').value;if(t.trim())applyInventory(t)}
+function importPaste(){const t=document.getElementById('invPaste').value;if(t.trim())importGameText(t,'')}
 const drop=document.getElementById('drop');
 drop.addEventListener('dragover',e=>{e.preventDefault();drop.style.borderColor='var(--gold)'});
 drop.addEventListener('dragleave',()=>drop.style.borderColor='');
 drop.addEventListener('drop',e=>{e.preventDefault();drop.style.borderColor='';const f=e.dataTransfer.files[0];if(f)readInvFile(f)});
 document.getElementById('invFile').addEventListener('change',e=>{if(e.target.files[0])readInvFile(e.target.files[0])});
-function readInvFile(f){const r=new FileReader();r.onload=()=>applyInventory(String(r.result||''));r.readAsText(f)}
+function readInvFile(f){readGameFile(f,(text,name)=>importGameText(text,name))}
 function exportProgress(){const blob=new Blob([JSON.stringify({app:'eql-epic-tracker',version:1,exported:new Date().toISOString(),have,steps:stepsDone},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='eql-epic-progress.json';a.click();URL.revokeObjectURL(a.href)}
 function importProgress(input){const f=input.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);const h=d.have||d;have={};Object.keys(h).forEach(k=>{const v=parseInt(h[k],10);if(v>0)have[k]=v});if(d.steps){stepsDone={};Object.keys(d.steps).forEach(k=>{if(d.steps[k])stepsDone[k]=1})}save();render();alert('Progress imported.')}catch(e){alert('That file did not look like tracker progress JSON.')}};r.readAsText(f);input.value=''}
-function resetProgress(){if(confirm('Reset ALL epic progress? This cannot be undone.')){have={};stepsDone={};save();render()}}
+function resetProgress(){if(confirm('Reset ALL epic progress, including latched achievement ticks? This cannot be undone.')){have={};stepsDone={};epicAchDone={};try{localStorage.removeItem(LS_EPIC_ACH)}catch(e){}save();render()}}
 
 
 function setView(v){view=v;pubAllItems=true;render();}
@@ -583,6 +608,8 @@ function renderRoute(){
  el.innerHTML=html;
 }
 
+/* Latched epic achievements re-apply on load. */
+Object.keys(epicAchDone).forEach(cls=>{if(EPIC_ACH_NAMES[cls])applyEpicAchievement(cls)});
 // Initial render now that the standalone tracker has loaded.
 render();
 
