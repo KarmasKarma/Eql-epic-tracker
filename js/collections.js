@@ -253,7 +253,10 @@ function renderCollections(){
   const cn=ch.pages.reduce((s,p)=>s+p.items.length,0);
   return '<h2 style="margin-top:30px">'+esc(ch.name)+' <span class="reward">'+cg+' / '+cn+' pieces · '+ch.points+' pts</span></h2>'
    +(ch.note?'<p class="sub">'+ch.note+'</p>':'')
-   +ch.pages.map(page=>{
+   /* Set cards alphabetical by set name within each chapter, matching
+      the in-game achievement list order (Billy, Dec 21, 2026). Sorted
+      at render so data order can't drift from display order. */
+   +[...ch.pages].sort((a,b)=>a.name.localeCompare(b.name)).map(page=>{
      const p=pageProgress(page);
      return '<details class="card arte-card collection-set" data-set="'+page.id+'"'
       +(collectionsOpen[page.id]?' open':'')
