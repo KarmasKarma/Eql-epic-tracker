@@ -18,6 +18,11 @@ function saveCollectionsAuto(){try{localStorage.setItem(COLLECTIONS_AUTO_LS,JSON
    Tracked so re-rendering after a tick doesn't slam an open set shut. */
 let collectionsOpen={};
 function setCollectionOpen(id,open){collectionsOpen[id]=!!open}
+/* View toggle (Dec 20, 2026): 'set' = chapters/pages as before,
+   'zone' = every piece grouped by drop zone. Both views render from
+   the same state layers, so a tick in one shows in the other. */
+let collectionsView='set';
+function setCollectionsView(v){collectionsView=v==='zone'?'zone':'set';renderCollections()}
 
 // Click-to-copy waypoint: copies "/way y, x" ready to paste in game (Ctrl+V).
 function copyWay(el){
@@ -139,7 +144,7 @@ function srcBadge(it){
  if(it.src==='unknown')return ' <span class="badge">dropper not documented yet</span>';
  return '';
 }
-function itemRow(page,it,i){
+function itemRow(page,it,i,showSet){
  const src=collectionItemSource(page,it,i),done=!!src;
  const srcTag=src==='achievement'?' <span class="badge">achievement ✓</span>'
   :src==='inventory'?' <span class="badge">in inventory</span>'
@@ -148,6 +153,7 @@ function itemRow(page,it,i){
  return '<label class="arte-kill'+(done?' done':'')+'">'
   +'<input type="checkbox" '+(done?'checked ':'')+'onchange="toggleCollectionItem(\''+page.id+'\','+(i+1)+',this.checked)">'
   +'<span class="arte-kill-main"><strong>'+esc(it.n)+'</strong>'
+  +(showSet?' <span class="badge">'+esc(page.name)+'</span>':'')
   +(it.slot?' <span class="badge kunark">'+esc(it.slot)+'</span>':'')
   +' <span class="arte-zone">'+drop+'</span>'
   +(it.zone?' <span class="arte-loc">'+esc(it.zone)+'</span>':'')
@@ -187,6 +193,39 @@ function dropsHtml(){
  +'<div class="banner"><strong>Class Epic Weapons</strong> — quest rewards, not drops. Full walkthroughs, drops and the least-travel route are on the <a href="index.html">Epics page</a>.</div>';
 }
 
+/* By-zone view: every piece grouped by drop zone, biggest zone first
+   (Sebilis, Karnor's, Hate, Fear, then the one-offs), epic quest
+   rewards last since they aren't drops. Zones collapse like sets. */
+function collectionsZoneGroups(){
+ const byZone={};
+ for(const ch of COLLECTIONS.chapters)for(const page of ch.pages)
+  page.items.forEach((it,i)=>{
+   const zone=it.zone||'Epic quest reward';
+   (byZone[zone]=byZone[zone]||[]).push({page,it,i});
+  });
+ return Object.keys(byZone).sort((a,b)=>{
+  if(a==='Epic quest reward')return 1;
+  if(b==='Epic quest reward')return -1;
+  return byZone[b].length-byZone[a].length||a.localeCompare(b);
+ }).map(zone=>({zone,rows:byZone[zone]}));
+}
+function zonesHtml(){
+ return '<h2 style="margin-top:30px">Collections by zone</h2>'
+  +'<p class="sub">Every piece grouped by where it drops — farm one zone, tick pieces off every set at once. Same ticks as the by-set view.</p>'
+  +collectionsZoneGroups().map(g=>{
+   const got=g.rows.filter(r=>collectionItemSource(r.page,r.it,r.i)).length;
+   const need=g.rows.length,pct=need?Math.round(got/need*100):0;
+   const key='zone:'+g.zone;
+   return '<details class="card arte-card collection-zone" data-zone="'+esc(g.zone)+'"'
+    +(collectionsOpen[key]?' open':'')
+    +' ontoggle="setCollectionOpen(\''+key.replace(/'/g,"\\'")+'\',this.open)" aria-label="'+esc(g.zone)+'">'
+    +'<summary><h3>'+esc(g.zone)
+    +' <span class="reward">'+got+' / '+need+' pieces'+(got===need?' — zone complete ✓':'')+'</span></h3>'
+    +'<div class="bar"><i style="width:'+pct+'%"></i></div></summary>'
+    +'<div class="arte-kills">'+g.rows.map(r=>itemRow(r.page,r.it,r.i,true)).join('')+'</div></details>';
+  }).join('');
+}
+
 function renderCollections(){
  const chapters=COLLECTIONS.chapters;
  const allPages=chapters.flatMap(c=>c.pages);
@@ -204,6 +243,15 @@ function renderCollections(){
 
  const drops=document.getElementById('collectionsDrops');
  if(drops)drops.innerHTML=dropsHtml();
+
+ const zones=document.getElementById('collectionsZones');
+ if(zones){zones.innerHTML=zonesHtml();zones.style.display=collectionsView==='zone'?'':'none'}
+ const chaptersEl=document.getElementById('collectionsChapters');
+ if(chaptersEl)chaptersEl.style.display=collectionsView==='zone'?'none':'';
+ const btnSet=document.getElementById('collectionsViewSet');
+ const btnZone=document.getElementById('collectionsViewZone');
+ if(btnSet)btnSet.className=collectionsView==='set'?'active':'';
+ if(btnZone)btnZone.className=collectionsView==='zone'?'active':'';
 
  const wrap=document.getElementById('collectionsChapters');
  if(wrap)wrap.innerHTML=chapters.map(ch=>{
