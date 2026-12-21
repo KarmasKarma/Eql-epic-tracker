@@ -39,8 +39,8 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 /* Which layer ticks this piece: 'achievement' (page complete in game,
    latched), 'inventory' (held by an imported character), 'manual', or
    null. Inventory qty is summed across imported characters; a name
-   appearing twice on one page (BST Claw of the Savage Spirit) needs
-   qty 2 to tick both slots, qty 1 ticks the first. One copy can tick
+   appearing twice on one page needs qty 2 to tick both slots, qty 1
+   ticks the first. One copy can tick
    the same item on several pages — counts are not consumed. */
 function collectionItemSource(page,it,i){
  if(collectionsAuto.ach[page.id])return'achievement';
@@ -163,12 +163,10 @@ function itemRow(page,it,i,showSet){
   +'</span></label>';
 }
 
-/* Who-drops-what: group armor pieces by dropper mob. Epic weapons are
-   quest rewards, so that chapter gets a pointer instead of drop rows. */
+/* Who-drops-what: group armor pieces by dropper mob. */
 function dropsHtml(){
  const byMob={};
  for(const ch of COLLECTIONS.chapters){
-  if(ch.id==='epics')continue;
   for(const page of ch.pages)for(const it of page.items){
    const mob=it.from||'Not documented yet';
    (byMob[mob]=byMob[mob]||{zone:it.zone||'',loc:it.loc||'',classic:it.src==='classic',pieces:[]})
@@ -189,25 +187,21 @@ function dropsHtml(){
    +(m.classic?' <span class="badge">classic-sourced, verify in game</span>':'')
    +'<br>'+m.pieces.map(p=>esc(p.n)+' <span class="arte-loc">('+esc(p.page)+(p.slot?', '+esc(p.slot):'')+')</span>').join(' · ')
    +'</div>';
- }).join('')
- +'<div class="banner"><strong>Class Epic Weapons</strong> — quest rewards, not drops. Full walkthroughs, drops and the least-travel route are on the <a href="index.html">Epics page</a>.</div>';
+ }).join('');
 }
 
 /* By-zone view: every piece grouped by drop zone, biggest zone first
-   (Sebilis, Karnor's, Hate, Fear, then the one-offs), epic quest
-   rewards last since they aren't drops. Zones collapse like sets. */
+   (Sebilis, Karnor's, Hate, Fear, then the one-offs). Zones collapse
+   like sets. */
 function collectionsZoneGroups(){
  const byZone={};
  for(const ch of COLLECTIONS.chapters)for(const page of ch.pages)
   page.items.forEach((it,i)=>{
-   const zone=it.zone||'Epic quest reward';
+   const zone=it.zone||'Zone not documented yet';
    (byZone[zone]=byZone[zone]||[]).push({page,it,i});
   });
- return Object.keys(byZone).sort((a,b)=>{
-  if(a==='Epic quest reward')return 1;
-  if(b==='Epic quest reward')return -1;
-  return byZone[b].length-byZone[a].length||a.localeCompare(b);
- }).map(zone=>({zone,rows:byZone[zone]}));
+ return Object.keys(byZone).sort((a,b)=>
+  byZone[b].length-byZone[a].length||a.localeCompare(b)).map(zone=>({zone,rows:byZone[zone]}));
 }
 function zonesHtml(){
  return '<h2 style="margin-top:30px">Collections by zone</h2>'
