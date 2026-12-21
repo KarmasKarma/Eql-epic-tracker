@@ -344,7 +344,7 @@ const COLLECTIONS={
        "zone": "The Ruins of Sebilis",
        "src": "eql",
        "loc": "-2133, -679",
-       "note": "Trakanon roams; loc is the wiki-documented spot."
+       "note": "Trakanon roams; loc is the wiki-documented spot. Log-confirmed drop (Crawlercarl, Rivervale, Dec 2026) \u2014 no longer classic-only."
       },
       {
        "n": "Deepwater Vambraces",
@@ -363,7 +363,7 @@ const COLLECTIONS={
       {
        "n": "Deepwater Gauntlets",
        "slot": "Hands",
-       "from": "skeletal scryer",
+       "from": "skeletal scryer; also Karnor's Reward Chest (log-confirmed Dec 15, 2026)",
        "zone": "Karnor's Castle",
        "src": "eql"
       },
@@ -461,7 +461,7 @@ const COLLECTIONS={
        "zone": "The Ruins of Sebilis",
        "src": "eql",
        "loc": "-2133, -679",
-       "note": "Trakanon roams; loc is the wiki-documented spot."
+       "note": "Trakanon roams; loc is the wiki-documented spot. Log-confirmed drop (Crawlercarl, Rivervale, Dec 2026) \u2014 no longer classic-only."
       },
       {
        "n": "Blood Ember Vambraces",
@@ -520,7 +520,7 @@ const COLLECTIONS={
        "zone": "The Ruins of Sebilis",
        "src": "eql",
        "loc": "-2133, -679",
-       "note": "Trakanon roams; loc is the wiki-documented spot."
+       "note": "Trakanon roams; loc is the wiki-documented spot. Log-confirmed drop (Crawlercarl, Rivervale, Dec 2026) \u2014 no longer classic-only."
       },
       {
        "n": "Elder Spiritist's Vambraces",
@@ -580,7 +580,7 @@ const COLLECTIONS={
        "zone": "The Ruins of Sebilis",
        "src": "eql",
        "loc": "-2133, -679",
-       "note": "Trakanon roams; loc is the wiki-documented spot."
+       "note": "Trakanon roams; loc is the wiki-documented spot. Log-confirmed drop (Crawlercarl, Rivervale, Dec 2026) \u2014 no longer classic-only."
       },
       {
        "n": "Singing Steel Vambraces",
@@ -698,7 +698,7 @@ const COLLECTIONS={
        "zone": "The Ruins of Sebilis",
        "src": "eql",
        "loc": "-2133, -679",
-       "note": "Trakanon roams; loc is the wiki-documented spot."
+       "note": "Trakanon roams; loc is the wiki-documented spot. Log-confirmed drop (Crawlercarl, Rivervale, Dec 2026) \u2014 no longer classic-only."
       },
       {
        "n": "Jaundiced Bone Vambraces",
@@ -757,7 +757,7 @@ const COLLECTIONS={
        "zone": "The Ruins of Sebilis",
        "src": "classic",
        "loc": "-2133, -679",
-       "note": "Trakanon roams; loc is the wiki-documented spot."
+       "note": "Trakanon roams; loc is the wiki-documented spot. Log-confirmed drop (Crawlercarl, Rivervale, Dec 2026) \u2014 no longer classic-only."
       },
       {
        "n": "Wild Lord's Sleeves",
@@ -818,7 +818,7 @@ const COLLECTIONS={
        "zone": "The Ruins of Sebilis",
        "src": "eql",
        "loc": "-2133, -679",
-       "note": "Trakanon roams; loc is the wiki-documented spot."
+       "note": "Trakanon roams; loc is the wiki-documented spot. Log-confirmed drop (Crawlercarl, Rivervale, Dec 2026) \u2014 no longer classic-only."
       },
       {
        "n": "Sleeves of Wrath",

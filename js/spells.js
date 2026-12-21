@@ -59,15 +59,17 @@ function resetSpells(){
  spellsDone={};spellsAuto={inv:{}};
  saveSpells();saveSpellsAuto();renderSpells();
 }
+function vendorText(v){
+ return escS(v.npc||'vendor')+(v.zone?' in '+escS(v.zone):'')
+  +(v.price?' — observed price '+escS(v.price):'')+(v.loc?' '+wayBtnS(v.loc):'');
+}
 function sourceLine(s){
- if(s.cat==='drop')return '<strong>Drops in EQL:</strong> '+s.drops.map(d=>escS(d.zone)+' — '+escS(d.dropper)).join(' · ');
- if(s.cat==='vendor'){
-  const v=s.vendor||{};
-  return '<strong>Sold by:</strong> '+escS(v.npc||'vendor')+(v.zone?' in '+escS(v.zone):'')+(v.loc?' '+wayBtnS(v.loc):'');
- }
+ const also=s.alsoVendor?'<br><strong>Also sold by:</strong> '+vendorText(s.alsoVendor):'';
+ if(s.cat==='drop')return '<strong>Drops in EQL:</strong> '+s.drops.map(d=>escS(d.zone)+' — '+escS(d.dropper)).join(' · ')+also;
+ if(s.cat==='vendor')return '<strong>Sold by:</strong> '+vendorText(s.vendor||{});
  if(s.cat==='m7'){
   const m=SPELLS.m7.classes[s.cls];
-  return '<strong>Turn-in reward:</strong> '+(m?escS(m.npc):'Magnificent Seven')+' in Cabilis '+wayBtnS('-150, 310')+' (does not drop)';
+  return '<strong>Turn-in reward:</strong> '+(m?escS(m.npc):'Magnificent Seven')+' in Cabilis '+wayBtnS('-150, 310')+also;
  }
  return '<strong>EQL: unknown</strong> — no documented Legends source yet.<br>'+escS(s.classic||'')
   +(s.era&&s.era!=='Kunark'?' <span class="badge">classic era: '+escS(s.era)+'</span>':'');
@@ -161,7 +163,7 @@ function renderSpells(){
  const vw=document.getElementById('spellVendor');
  if(vw){
   vw.innerHTML=collapsibleHtml('vendor','Sold by vendors','Confirmed Legends vendors, plus EQL Wiki vendor-tagged spells whose NPC is not documented yet.')
-   +SPELLS.vendorNpcs.map(v=>'<div class="banner"><strong>'+escS(v.npc)+'</strong> — '+escS(v.zone)+' '+wayBtnS(v.loc)
+   +SPELLS.vendorNpcs.map(v=>'<div class="banner"><strong>'+escS(v.npc)+'</strong> — '+escS(v.zone)+(v.loc?' '+wayBtnS(v.loc):'')
      +'<br>'+escS(v.sells)+'</div>').join('');
  }
  const uw=document.getElementById('spellUnknown');

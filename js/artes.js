@@ -222,7 +222,7 @@ function renderArtes(){
   }).join('');
   return '<section class="card arte-card" aria-label="'+esc(a.name)+'">'
    +'<h3>'+esc(a.name)+' <span class="reward">'+p.got+' / '+p.need+' kills</span></h3>'
-   +'<p class="sub">'+esc(a.classes)+' · Start: buy <strong>'+esc(a.book)+'</strong> from a forbidden scribe, Cabilis '+SCRIBE_WAY+', and read it.</p>'
+   +'<p class="sub">'+esc(a.classes)+' · Start: buy <strong>'+esc(a.book)+'</strong> from a forbidden scribe, Cabilis '+SCRIBE_WAY+' (observed 15p 3g 7s 3c; may vary with faction/CHA), and read it.</p>'
    +'<p>'+a.effect+'</p>'
    +'<div class="bar"><i style="width:'+p.pct+'%"></i></div>'
    +'<div class="arte-kills">'+rows+'</div></section>';
@@ -242,7 +242,7 @@ function renderArtes(){
   const done=!!artesDone['book-'+b.id];
   return '<section class="card arte-card" aria-label="'+esc(b.name)+'">'
    +'<h3>'+esc(b.name)+(done?' <span class="reward">learned ✓</span>':'')+'</h3>'
-   +'<p class="sub">'+esc(b.classes)+' · Book: <strong>'+esc(b.book)+'</strong> — a forbidden scribe, Cabilis '+SCRIBE_WAY+'</p>'
+   +'<p class="sub">'+esc(b.classes)+' · Book: <strong>'+esc(b.book)+'</strong> — a forbidden scribe, Cabilis '+SCRIBE_WAY+' (observed 1p 5g 3s 7c; may vary with faction/CHA)</p>'
    +'<p>'+b.effect+'</p>'
    +'<label class="arte-kill'+(done?' done':'')+'"><input type="checkbox" '+(done?'checked ':'')
    +'onchange="toggleArteBook(\''+b.id+'\',this.checked)"><span class="arte-kill-main"><strong>Learned</strong></span></label></section>';
