@@ -1,9 +1,11 @@
-/* Louie's Pub — Spells page (Dec 20, 2026): Kunark level 51-60 spells
-   by drop zone, with a pick-one-spell dropdown. Data in
-   js/spells-data.js. Drop zones are the classic Kunark pattern (Daybreak
-   confirms only that 51-60 scrolls drop throughout Kunark); rows whose
-   per-spell source is unconfirmed say so. Progress in localStorage
-   under its own key; inventory import ticks held scrolls. */
+/* Louie's Pub — Spells page (rebuilt Dec 21, 2026 after deep dive).
+   Zones contain ONLY confirmed EQL drops (player-observed sightings).
+   Vendor = confirmed EQL vendor / EQL Wiki Vendor tag. M7 = Cabilis
+   turn-in rewards. Unknown = EQL source not documented yet, shown in
+   its own list with the classic EQ source for reference — never in a
+   zone. Spell name links to its EQL Wiki page; hover (or tap ⓘ) shows
+   what the spell does. Drop/bought info stays primary.
+   Progress in localStorage; inventory import ticks held scrolls. */
 const SPELLS_LS='eql-spells-v1';
 const SPELLS_AUTO_LS='eql-spells-auto-v1';
 let spellsDone={}; try{spellsDone=JSON.parse(localStorage.getItem(SPELLS_LS)||'{}')}catch(e){spellsDone={}}
@@ -11,7 +13,7 @@ let spellsAuto={inv:{}};
 try{const a=JSON.parse(localStorage.getItem(SPELLS_AUTO_LS)||'null');if(a&&a.inv)spellsAuto=a}catch(e){}
 function saveSpellsAuto(){try{localStorage.setItem(SPELLS_AUTO_LS,JSON.stringify(spellsAuto))}catch(e){}}
 let spellsOpen={};
-function setSpellZoneOpen(id,open){spellsOpen[id]=!!open;if(open)renderSpellZone(id)}
+function setSpellOpen(id,open){spellsOpen[id]=!!open;if(open)renderSpellList(id)}
 let selectedSpellId='';
 function saveSpells(){try{localStorage.setItem(SPELLS_LS,JSON.stringify(spellsDone))}catch(e){}}
 function escS(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -23,18 +25,23 @@ function copyWayS(el){
 function wayBtnS(coords){
  return '<button type="button" class="saychip waychip" data-way="/way '+coords+'" onclick="copyWayS(this);event.preventDefault();event.stopPropagation()" title="Copy /way '+coords+' — paste in game with Ctrl+V">/way '+coords+'</button>';
 }
-const METHOD_LABEL={
- dropped_scroll:'dropped scroll',
+const CAT_LABEL={
+ drop:'confirmed EQL drop',
  vendor:'vendor',
- magnificent_seven_reward:'Magnificent Seven reward (Cabilis turn-in, does not drop)',
- unknown_drop_or_vendor:'source unconfirmed — drop or vendor, verify in game'
+ m7:'Magnificent Seven reward (Cabilis turn-in, does not drop)',
+ unknown:'EQL: unknown'
 };
-function spellZones(s){
- if(s.method==='vendor'||s.method==='magnificent_seven_reward')return[];
- return SPELLS.zones.filter(z=>s.lvl>=z.min&&s.lvl<=z.max);
+function spellNameHtml(s){
+ const tip=s.desc?'<span class="spell-tip">'+escS(s.desc)+'</span>':'';
+ const name=s.wiki
+  ?'<a class="spell-name" href="'+escS(s.wiki)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="'+escS(s.desc||'')+'"><strong>'+escS(s.n)+'</strong>'+tip+'</a>'
+  :'<strong>'+escS(s.n)+'</strong>';
+ const info=s.desc?'<button type="button" class="spell-info" aria-label="What '+escS(s.n)+' does" onclick="event.preventDefault();event.stopPropagation();toggleSpellTip(this)">ⓘ</button>':'';
+ return name+info;
 }
-function zoneSpells(z){
- return SPELLS.spells.filter(s=>s.method!=='vendor'&&s.method!=='magnificent_seven_reward'&&s.lvl>=z.min&&s.lvl<=z.max);
+function toggleSpellTip(btn){
+ const a=btn.parentElement.querySelector('.spell-name');
+ if(a)a.classList.toggle('tip-open');
 }
 function spellSource(s){
  const k1=normGameName(s.n),k2=normGameName('Spell: '+s.n);
@@ -52,43 +59,44 @@ function resetSpells(){
  spellsDone={};spellsAuto={inv:{}};
  saveSpells();saveSpellsAuto();renderSpells();
 }
-function spellRow(s,showZones){
+function sourceLine(s){
+ if(s.cat==='drop')return '<strong>Drops in EQL:</strong> '+s.drops.map(d=>escS(d.zone)+' — '+escS(d.dropper)).join(' · ');
+ if(s.cat==='vendor'){
+  const v=s.vendor||{};
+  return '<strong>Sold by:</strong> '+escS(v.npc||'vendor')+(v.zone?' in '+escS(v.zone):'')+(v.loc?' '+wayBtnS(v.loc):'');
+ }
+ if(s.cat==='m7'){
+  const m=SPELLS.m7.classes[s.cls];
+  return '<strong>Turn-in reward:</strong> '+(m?escS(m.npc):'Magnificent Seven')+' in Cabilis '+wayBtnS('-150, 310')+' (does not drop)';
+ }
+ return '<strong>EQL: unknown</strong> — no documented Legends source yet.<br>'+escS(s.classic||'')
+  +(s.era&&s.era!=='Kunark'?' <span class="badge">classic era: '+escS(s.era)+'</span>':'');
+}
+function spellRow(s){
  const src=spellSource(s),done=!!src;
  const srcTag=src==='inventory'?' <span class="badge">scroll in inventory</span>'
   :src==='manual'?' <span class="badge">manual</span>':'';
- const zones=spellZones(s);
  return '<label class="arte-kill'+(done?' done':'')+'">'
   +'<input type="checkbox" '+(done?'checked ':'')+'onchange="toggleSpell(\''+s.id+'\',this.checked)">'
-  +'<span class="arte-kill-main"><strong>'+escS(s.n)+'</strong>'
+  +'<span class="arte-kill-main">'+spellNameHtml(s)
   +' <span class="badge kunark">'+escS(s.cls)+' '+s.lvl+'</span>'
-  +' <span class="arte-zone">'+escS(METHOD_LABEL[s.method]||s.method)+'</span>'
-  +(s.method==='unknown_drop_or_vendor'?' <span class="badge">classic pattern, verify in game</span>':'')
-  +srcTag
-  +(showZones&&zones.length?'<small>Drops (classic pattern): '+zones.map(z=>escS(z.zone)).join(' · ')+'</small>':'')
+  +' <span class="arte-zone">'+escS(CAT_LABEL[s.cat]||s.cat)+'</span>'+srcTag
+  +'<small>'+sourceLine(s)+'</small>'
   +(s.notes?'<small>'+escS(s.notes)+'</small>':'')
   +'</span></label>';
 }
 function spellDetailHtml(s){
- if(!s)return '<p class="sub">Pick a spell above to see where it drops.</p>';
- const zones=spellZones(s);
- let h='<div class="banner"><strong>'+escS(s.n)+'</strong>'
+ if(!s)return '<p class="sub">Pick a spell above to see where it drops or who sells it.</p>';
+ let h='<div class="banner">'+spellNameHtml(s)
   +' <span class="badge kunark">'+escS(s.cls)+' level '+s.lvl+'</span>'
-  +' <span class="badge">'+escS(METHOD_LABEL[s.method]||s.method)+'</span>'
-  +(s.detail?'<br>'+escS(s.detail):'')
-  +(s.notes?'<br>'+escS(s.notes):'');
- if(s.method==='magnificent_seven_reward'){
+  +' <span class="badge">'+escS(CAT_LABEL[s.cat]||s.cat)+'</span>'
+  +'<br>'+sourceLine(s);
+ if(s.cat==='m7'){
   const m=SPELLS.m7.classes[s.cls];
-  h+='<br>Turn in common dropped spells to <strong>'+escS(m?m.npc:'the Magnificent Seven')+'</strong> in Cabilis '+wayBtnS('-150, 310')
-   +(m?'<br>Turn-ins: '+m.turn_ins.map(escS).join(', '):'');
- }else if(zones.length){
-  h+='<br><strong>Where it drops (classic Kunark pattern, verify in game):</strong>'
-   +zones.map(z=>'<br>• <strong>'+escS(z.zone)+'</strong> — '+escS(z.tier)
-     +(z.loc?' '+wayBtnS(z.loc)+(z.locName?' <span class="arte-loc">'+escS(z.locName)+'</span>':''):'')
-     +'<br><span class="arte-loc">'+escS(z.droppers)+'</span>').join('');
- }else if(s.method==='vendor'){
-  h+='<br>Sold by a vendor per the EQL Wiki — no drop zone needed.';
+  if(m)h+='<br>Turn in one of: '+m.turn_ins.map(escS).join(', ')+' — reward is random.';
  }
- return h+'</div><div class="arte-kills">'+spellRow(s,false)+'</div>';
+ if(s.desc)h+='<br><span class="arte-loc">What it does: '+escS(s.desc)+'</span>';
+ return h+'</div><div class="arte-kills">'+spellRow(s)+'</div>';
 }
 function selectSpell(id){
  selectedSpellId=id||'';
@@ -96,36 +104,46 @@ function selectSpell(id){
  const el=document.getElementById('spellDetail');
  if(el)el.innerHTML=spellDetailHtml(s);
 }
-function renderSpellZone(zoneName){
- const z=SPELLS.zones.find(x=>x.zone===zoneName);if(!z)return;
- const el=document.getElementById('spellZone-'+zoneName.replace(/[^A-Za-z0-9]+/g,'-'));
- if(el&&!el.innerHTML)el.innerHTML='<div class="arte-kills">'+zoneSpells(z).map(s=>spellRow(s,false)).join('')+'</div>';
+/* Lists: confirmed-drop zones, vendor, unknown. Only cat=drop spells
+   appear in zones, and only in zones with a documented EQL sighting. */
+function zoneSpells(zone){
+ return SPELLS.spells.filter(s=>s.cat==='drop'&&s.drops.some(d=>d.zone===zone));
 }
-function zonesHtmlS(){
- return SPELLS.zones.map(z=>{
-  const list=zoneSpells(z);
-  const got=list.filter(s=>spellSource(s)).length;
-  const pct=list.length?Math.round(got/list.length*100):0;
-  const zid='spellZone-'+z.zone.replace(/[^A-Za-z0-9]+/g,'-');
-  return '<details class="card arte-card spell-zone" data-zone="'+escS(z.zone)+'"'
-   +(spellsOpen[z.zone]?' open':'')
-   +' ontoggle="setSpellZoneOpen(\''+z.zone.replace(/'/g,"\\'")+'\',this.open)" aria-label="'+escS(z.zone)+'">'
-   +'<summary><h3>'+escS(z.zone)
-   +' <span class="reward">'+got+' / '+list.length+' spells · '+escS(z.tier)+'</span></h3>'
-   +'<div class="bar"><i style="width:'+pct+'%"></i></div></summary>'
-   +'<p class="sub"><strong>Who drops them:</strong> '+escS(z.droppers)
-   +(z.loc?' '+wayBtnS(z.loc)+(z.locName?' <span class="arte-loc">'+escS(z.locName)+'</span>':''):'')
-   +(z.note?'<br>'+escS(z.note):'')+'</p>'
-   +'<div id="'+zid+'"></div></details>';
- }).join('');
+function listSpells(id){
+ if(id==='vendor')return SPELLS.spells.filter(s=>s.cat==='vendor');
+ if(id==='unknown')return SPELLS.spells.filter(s=>s.cat==='unknown');
+ return zoneSpells(id);
+}
+function listId(id){return 'spellList-'+id.replace(/[^A-Za-z0-9]+/g,'-')}
+function renderSpellList(id){
+ const el=document.getElementById(listId(id));
+ if(el&&!el.innerHTML){
+  const list=[...listSpells(id)].sort((a,b)=>a.lvl-b.lvl||a.n.localeCompare(b.n));
+  el.innerHTML='<div class="arte-kills">'+list.map(spellRow).join('')+'</div>';
+ }
+}
+function collapsibleHtml(id,title,sub){
+ const list=listSpells(id);
+ const got=list.filter(s=>spellSource(s)).length;
+ const pct=list.length?Math.round(got/list.length*100):0;
+ return '<details class="card arte-card spell-zone" data-list="'+escS(id)+'"'
+  +(spellsOpen[id]?' open':'')
+  +' ontoggle="setSpellOpen(\''+id.replace(/'/g,"\\'")+'\',this.open)" aria-label="'+escS(title)+'">'
+  +'<summary><h3>'+escS(title)
+  +' <span class="reward">'+got+' / '+list.length+' spells</span></h3>'
+  +'<div class="bar"><i style="width:'+pct+'%"></i></div></summary>'
+  +(sub?'<p class="sub">'+sub+'</p>':'')
+  +'<div id="'+listId(id)+'"></div></details>';
 }
 function renderSpells(){
  const total=SPELLS.spells.length;
  const got=SPELLS.spells.filter(s=>spellSource(s)).length;
+ const byCat={};SPELLS.spells.forEach(s=>byCat[s.cat]=(byCat[s.cat]||0)+1);
  const ov=document.getElementById('spellsOverall');
  if(ov)ov.innerHTML='<div class="stat"><b>'+got+' / '+total+'</b><span>Spells ticked</span></div>'
-  +'<div class="stat"><b>'+SPELLS.zones.length+'</b><span>Drop zones</span></div>'
-  +'<div class="stat"><b>51–60</b><span>Kunark levels (cap 55)</span></div>';
+  +'<div class="stat"><b>'+(byCat.drop||0)+'</b><span>Confirmed EQL drops</span></div>'
+  +'<div class="stat"><b>'+(byCat.vendor||0)+'</b><span>Vendor</span></div>'
+  +'<div class="stat"><b>'+(byCat.unknown||0)+'</b><span>EQL unknown</span></div>';
  const pick=document.getElementById('spellPick');
  if(pick&&!pick.innerHTML){
   const sorted=[...SPELLS.spells].sort((a,b)=>a.n.localeCompare(b.n)||a.cls.localeCompare(b.cls));
@@ -135,11 +153,23 @@ function renderSpells(){
  if(pick&&selectedSpellId)pick.value=selectedSpellId;
  const det=document.getElementById('spellDetail');
  if(det)det.innerHTML=spellDetailHtml(SPELLS.spells.find(x=>x.id===selectedSpellId));
- const wrap=document.getElementById('spellZones');
- if(wrap){
-  wrap.innerHTML=zonesHtmlS();
-  for(const z of SPELLS.zones)if(spellsOpen[z.zone])renderSpellZone(z.zone);
+ const zw=document.getElementById('spellZones');
+ if(zw){
+  zw.innerHTML=SPELLS.zones.map(z=>collapsibleHtml(z.zone,z.zone,
+   'Confirmed Legends sightings only (player-observed, Dec 2026). A spell missing here may still drop — it just is not documented yet.')).join('');
  }
+ const vw=document.getElementById('spellVendor');
+ if(vw){
+  vw.innerHTML=collapsibleHtml('vendor','Sold by vendors','Confirmed Legends vendors, plus EQL Wiki vendor-tagged spells whose NPC is not documented yet.')
+   +SPELLS.vendorNpcs.map(v=>'<div class="banner"><strong>'+escS(v.npc)+'</strong> — '+escS(v.zone)+' '+wayBtnS(v.loc)
+     +'<br>'+escS(v.sells)+'</div>').join('');
+ }
+ const uw=document.getElementById('spellUnknown');
+ if(uw){
+  uw.innerHTML=collapsibleHtml('unknown','Unknown in EQL — classic source shown',
+   'No documented Legends source yet, so these are NOT in any zone list. Each row shows where the spell came from in classic EQ for reference. If you loot or buy one in Legends, tell us where and it moves to confirmed.');
+ }
+ for(const id in spellsOpen)if(spellsOpen[id])renderSpellList(id);
  const m7=document.getElementById('spellM7');
  if(m7&&!m7.innerHTML){
   m7.innerHTML=Object.keys(SPELLS.m7.classes).map(cls=>{
@@ -150,8 +180,7 @@ function renderSpells(){
   }).join('');
  }
 }
-/* Inventory auto-check: held scrolls tick their spell. Scroll items are
-   named "Spell: <name>" in classic EQ; match both forms. */
+/* Inventory auto-check: held scrolls tick their spell. */
 function importSpellsText(text,filename){
  const msg=document.getElementById('spellsImportMsg');
  const kind=detectGameFile(text,filename);

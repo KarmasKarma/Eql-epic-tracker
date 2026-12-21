@@ -60,3 +60,7 @@ header.hero{background:#211814}.hero-art{min-height:165px;background-color:#241c
 .collection-set>summary h3{display:inline}
 .collection-set>summary .bar{margin-bottom:0}
 .collection-set[open]>summary .bar{margin-bottom:8px}
+.spell-name{position:relative;color:var(--gold);text-decoration:none;border-bottom:1px dotted var(--gold)}
+.spell-name .spell-tip{display:none;position:absolute;left:0;bottom:130%;z-index:30;width:min(320px,80vw);padding:9px 11px;border:1px solid var(--gold);border-radius:var(--radius);background:#241a10;color:#eddbbd;font-size:13px;font-weight:400;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.55)}
+.spell-name:hover .spell-tip,.spell-name:focus .spell-tip,.spell-name.tip-open .spell-tip{display:block}
+.spell-info{padding:1px 8px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--cyan);cursor:pointer;font-size:.85em}

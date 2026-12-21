@@ -22,15 +22,16 @@
 </div></div></header>
 <nav class="pub-nav" aria-label="Main navigation"><div class="wrap"><a id="navEpics" href="index.html">⚔ Epics</a><a id="navCabilis" href="cabilis.html">Cabilis</a><a id="navArtes" href="artes.html">Artes</a><a id="navCollections" href="collections.html">Collections</a><a id="navSpells" href="spells.html" aria-current="page">Spells</a><a id="navZones" href="index.html#zones">Zones</a><a id="navMuse" href="muse.html">Muse</a></div></nav>
 <div class="wrap">
-<section class="pub-dashboard" aria-label="Spells progress"><div class="pub-section-heading"><div><h2>Spells — Kunark 51–60 by drop zone</h2><p class="sub">Pick one spell in the dropdown, or tap a zone to see every spell that drops there. Tick spells off as you scribe them — progress saves in this browser.</p></div></div>
+<section class="pub-dashboard" aria-label="Spells progress"><div class="pub-section-heading"><div><h2>Spells — Kunark 51–60 by drop zone</h2><p class="sub">Pick one spell in the dropdown, or tap a zone to see confirmed drops there. Hover a spell name (or tap ⓘ) to see what it does; the name links to its EQL Wiki page. Tick spells off as you scribe them — progress saves in this browser.</p></div></div>
 <div id="spellsOverall" class="stats"></div></section>
 
-<div class="banner"><strong>How Kunark spell drops work — plain version:</strong>
+<div class="banner"><strong>How to read this page — plain version:</strong>
 <ol style="margin:8px 0 0;padding-left:22px">
-<li><strong>Level 51–60 spell scrolls drop from creatures throughout Kunark</strong> (Daybreak, Dec 10, 2026 hotfix). The level cap is 55, but ranks lower a spell's required level by 1 per 2 ranks, so 56–60 spells become usable as you rank them up.</li>
-<li><strong>No EQL zone-by-zone drop list is published yet.</strong> The zones below are the <strong>classic Kunark pattern</strong> — which zones and mobs carried which spell levels — labelled <em>verify in game</em> until Legends data confirms them.</li>
-<li>Some spells <strong>do not drop</strong>: trade common dropped spells to the <strong>Magnificent Seven in Cabilis</strong> to get them back at random (list below). A few are vendor-sold.</li>
-<li>Most individual spells have no confirmed per-spell source yet — those rows say <strong>source unconfirmed</strong> rather than guessing. If you loot one, tell us where and we'll update the page.</li>
+<li><strong>Zones list only confirmed Legends drops</strong> — spells actually seen dropping in EQL (player-observed, Dec 2026). No classic-pattern guessing in zones.</li>
+<li><strong>Vendor</strong> spells list who sells them in Legends, with /way buttons — including the Kunark port spells (Scribe Traxiss in Cabilis sells the full set; Roule in Northern Karana sells some).</li>
+<li><strong>Unknown in EQL</strong> is its own list, separate from zones: no documented Legends source yet, so each row shows where the spell came from in <strong>classic EQ</strong> for reference only.</li>
+<li>Some spells <strong>do not drop</strong>: trade common dropped spells to the <strong>Magnificent Seven in Cabilis</strong> to get them back at random (list below).</li>
+<li>Level 51–60 scrolls drop throughout Kunark (Daybreak, Dec 10, 2026 hotfix); cap is 55, ranks lower required level. Most per-spell sources are simply not documented yet — loot one and tell us where, and it moves to confirmed.</li>
 </ol></div>
 
 <h2 style="margin-top:30px">Find one spell</h2>
@@ -46,9 +47,15 @@
 <p id="spellsImportMsg" style="color:var(--cyan);min-height:20px"></p>
 </details>
 
-<h2 style="margin-top:30px">Spells by zone</h2>
-<p class="sub">Tap a zone to open its spell list. A spell shows in every zone whose classic level tier covers it — scrolls were never one-zone-only. Vendor spells and Magnificent Seven rewards are in the dropdown, not the zone lists.</p>
+<h2 style="margin-top:30px">Confirmed drops by zone</h2>
+<p class="sub">Tap a zone to open its spell list. Only spells with a documented Legends drop sighting appear here.</p>
 <div id="spellZones"></div>
+
+<h2 style="margin-top:30px">Sold by vendors</h2>
+<div id="spellVendor"></div>
+
+<h2 style="margin-top:30px">Unknown in EQL</h2>
+<div id="spellUnknown"></div>
 
 <details class="pub-details" style="margin-top:30px"><summary><h2 style="display:inline;margin:0;font-size:20px">Magnificent Seven — Cabilis turn-ins</h2> — tap to show</summary>
 <p class="sub">Seven quest NPCs together in Cabilis. Turn in a common dropped spell for your class, get a special spell that does not drop back at random. Note: Boon of the Clear Mind (Enchanter 42 in Legends) and Druid Upheaval (48) shifted below 51 — they're still rewards here.</p>
@@ -62,10 +69,10 @@
 </details>
 
 <div class="art-band" aria-hidden="true"></div>
-<p class="sub" style="margin-top:24px">Data: spell list, classes and levels from the <a href="https://eqlwiki.com" target="_blank" rel="noopener">EQL Wiki</a> class tables and <a href="https://eqldb.hammackj.com" target="_blank" rel="noopener">eqldb</a>; Magnificent Seven from eqlegendstools; drop zones are the classic Kunark pattern (P99 / Allakhazam era), <em>classic-sourced, verify in game</em> — never guessed.</p>
+<p class="sub" style="margin-top:24px">Data: confirmed drops are player-observed Legends sightings via <a href="https://eqlegendsruby.org" target="_blank" rel="noopener">eqlegendsruby.org</a>; vendors via Ruby + <a href="https://eqlwiki.com" target="_blank" rel="noopener">EQL Wiki</a>; Magnificent Seven via eqlegendstools; classic sources via Project 1999 wiki / Allakhazam; spell descriptions are EQL client text via amerzel/eql-info + eqldb. Nothing here is guessed — undocumented spells say <strong>EQL: unknown</strong>.</p>
 <details class="pub-details"><summary>About this page — what's verified and what isn't</summary>
-<p style="color:var(--muted);margin:0 0 10px">Verified in Legends: 51–60 scrolls drop throughout Kunark (Dec 10, 2026 hotfix), the Magnificent Seven turn-ins in Cabilis, and Eldrig the Old in Skyfire dropping a 55–58 scroll. Everything zone-by-zone is the classic pattern until player data confirms it — including whether low-level Kunark trash drops scrolls, whether Karnor's Castle trash drops any (only Venril Sathir is documented classically), and revamped Veeshan's Peak loot.</p>
-<p style="color:var(--muted);margin:0 0 10px">Scope: Kunark 51–60 only. Classic-era spells are vendor-carried in Legends, so there's no Classic dropped-spell chase to track. A handful of later-era spells tagged Kunark in sources may not be obtainable yet — their rows carry that note.</p>
+<p style="color:var(--muted);margin:0 0 10px">Verified in Legends: 51–60 scrolls drop throughout Kunark (Dec 10, 2026 hotfix); the confirmed-drop zones above are Dec 9–18, 2026 player-observed sightings — a floor, not a complete drop table. Absence from a zone does not mean a spell does not drop there; it means nobody has documented it yet. The in-game spell Source column (bought / dropped / quest / granted) is the fastest way to settle unknowns.</p>
+<p style="color:var(--muted);margin:0 0 10px">Scope: level 51–60 class spells usable in the Rulers of Kunark era (417 entries, 12 classes). Some were Velious/Luclin-era in classic EQ and retagged for Legends — their Unknown rows show the classic era. Pre-Kunark spells are not listed.</p>
 <p style="color:var(--muted);margin:0 0 10px">Fan-made tracker. Not affiliated with, endorsed by, or connected to Daybreak Game Company. EverQuest is a trademark of Daybreak Game Company. The banner art is original work made for this tracker.</p>
 <p style="color:var(--muted);margin:0">Found a mistake, a confirmed drop, or a wrong zone? <a href="mailto:louiecorrections@yahoo.com?subject=EQL%20Spells%20Tracker%20feedback">Email feedback about this tracker</a> · <a href="index.html">Louie's Pub</a></p>
 </details>
