@@ -64,3 +64,9 @@ header.hero{background:#211814}.hero-art{min-height:165px;background-color:#241c
 .spell-name .spell-tip{display:none;position:absolute;left:0;bottom:130%;z-index:30;width:min(320px,80vw);padding:9px 11px;border:1px solid var(--gold);border-radius:var(--radius);background:#241a10;color:#eddbbd;font-size:13px;font-weight:400;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.55)}
 .spell-name:hover .spell-tip,.spell-name:focus .spell-tip,.spell-name.tip-open .spell-tip{display:block}
 .spell-info{padding:1px 8px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--cyan);cursor:pointer;font-size:.85em}
+.frostfell-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(10,6,3,.78);padding:16px}
+.frostfell-card{position:relative;max-width:min(440px,94vw);max-height:94vh;overflow:auto;background:#1d1208;border:2px solid #c9a227;border-radius:14px;box-shadow:0 18px 60px rgba(0,0,0,.7);text-align:center}
+.frostfell-card img{display:block;width:100%;height:auto;border-radius:12px 12px 0 0}
+.frostfell-card p{margin:0;padding:12px 16px 16px;color:#f3e2b3;font-size:1rem}
+.frostfell-close{position:absolute;top:8px;right:8px;z-index:2;width:38px;height:38px;border-radius:50%;border:1px solid #c9a227;background:rgba(20,12,4,.85);color:#f3e2b3;font-size:24px;line-height:1;cursor:pointer}
+.frostfell-close:hover{background:#3a2410}
