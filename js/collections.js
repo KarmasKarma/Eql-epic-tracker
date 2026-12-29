@@ -61,17 +61,6 @@ function toggleCollectionItem(pageId,n,checked){
  collectionsDone[pageId+'-'+n]=!!checked;
  if(!checked)delete collectionsDone[pageId+'-'+n];
  saveCollections();renderCollections();
-(function(){
- const drop=document.getElementById('collectionsDrop');
- const input=document.getElementById('collectionsImportFile');
- const take=files=>{[...files].forEach(f=>readGameFile(f,(text,name)=>importCollectionsText(text,name)))};
- if(drop){
-  drop.addEventListener('dragover',e=>{e.preventDefault();drop.style.borderColor='var(--gold)'});
-  drop.addEventListener('dragleave',()=>drop.style.borderColor='');
-  drop.addEventListener('drop',e=>{e.preventDefault();drop.style.borderColor='';take(e.dataTransfer.files)});
- }
- if(input)input.addEventListener('change',e=>{take(e.target.files);input.value=''});
-})();
 }
 function resetCollections(){
  if(typeof confirm==='function'&&!confirm('Reset all Collections progress, including imported achievements/inventory?'))return;
@@ -114,6 +103,13 @@ function applyCollectionsInventory(text,filename){
  for(const ch of COLLECTIONS.chapters)for(const p of ch.pages)
   p.items.forEach((it,i)=>{if(collectionItemSource(p,it,i)==='inventory')held++});
  return{who,held,newly:Math.max(0,after-before),lines,empty:!Object.keys(counts).length};
+}
+function collectionsFilesChosen(input){
+ const msg=document.getElementById('collectionsImportMsg');
+ const files=[...(input.files||[])];
+ if(msg)msg.textContent=files.length?('Reading '+files.length+' file(s)…'):'No file chosen.';
+ files.forEach(f=>readGameFile(f,(text,name)=>importCollectionsText(text,name)));
+ input.value='';
 }
 function importCollectionsText(text,filename){
  const kind=detectGameFile(text,filename);
@@ -279,5 +275,4 @@ renderCollections();
   drop.addEventListener('dragleave',()=>drop.style.borderColor='');
   drop.addEventListener('drop',e=>{e.preventDefault();drop.style.borderColor='';take(e.dataTransfer.files)});
  }
- if(input)input.addEventListener('change',e=>{take(e.target.files);input.value=''});
 })();
