@@ -183,7 +183,7 @@ function renderSpells(){
  }
 }
 /* Inventory auto-check: held scrolls tick their spell. */
-function importSpellsText(text,filename){
+function importSpellsText(text,filename,append){
  const msg=document.getElementById('spellsImportMsg');
  const kind=detectGameFile(text,filename);
  let out='';
@@ -199,7 +199,7 @@ function importSpellsText(text,filename){
  }else{
   out='⚠️ Import the file from /outputfile inventory — held spell scrolls tick themselves.';
  }
- if(msg)msg.textContent=out;
+ if(msg)msg.textContent=(append&&msg.textContent&&!/^Reading/.test(msg.textContent)?msg.textContent+'\n':'')+out;
  return out;
 }
 function importSpellsPaste(){
@@ -210,7 +210,7 @@ renderSpells();
 (function(){
  const drop=document.getElementById('spellsDrop');
  const input=document.getElementById('spellsImportFile');
- const take=files=>{[...files].forEach(f=>readGameFile(f,(text,name)=>importSpellsText(text,name)))};
+ const take=files=>{const m=document.getElementById('spellsImportMsg');if(m){m.textContent='Reading '+files.length+' file(s)…';m.dataset.reading='1'}[...files].forEach(f=>readGameFile(f,(text,name)=>importSpellsText(text,name,true)))};
  if(drop){
   drop.addEventListener('dragover',e=>{e.preventDefault();drop.style.borderColor='var(--gold)'});
   drop.addEventListener('dragleave',()=>drop.style.borderColor='');

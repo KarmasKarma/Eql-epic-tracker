@@ -107,11 +107,11 @@ function applyCollectionsInventory(text,filename){
 function collectionsFilesChosen(input){
  const msg=document.getElementById('collectionsImportMsg');
  const files=[...(input.files||[])];
- if(msg)msg.textContent=files.length?('Reading '+files.length+' file(s)…'):'No file chosen.';
- files.forEach(f=>readGameFile(f,(text,name)=>importCollectionsText(text,name)));
+ if(msg){msg.textContent=files.length?('Reading '+files.length+' file(s)…'):'No file chosen.';msg.dataset.reading=files.length?'1':''}
+ files.forEach(f=>readGameFile(f,(text,name)=>importCollectionsText(text,name,true)));
  input.value='';
 }
-function importCollectionsText(text,filename){
+function importCollectionsText(text,filename,append){
  const kind=detectGameFile(text,filename);
  const msg=document.getElementById('collectionsImportMsg');
  let out='';
@@ -127,7 +127,7 @@ function importCollectionsText(text,filename){
  }else{
   out='⚠️ Could not tell what that file is. Import the file from /outputfile achievements or /outputfile inventory.';
  }
- if(msg)msg.textContent=out;
+ if(msg)msg.textContent=(append&&msg.textContent&&!/^Reading/.test(msg.textContent)?msg.textContent+'\n':'')+out;
  return out;
 }
 function importCollectionsPaste(){
@@ -269,7 +269,7 @@ renderCollections();
 (function(){
  const drop=document.getElementById('collectionsDrop');
  const input=document.getElementById('collectionsImportFile');
- const take=files=>{[...files].forEach(f=>readGameFile(f,(text,name)=>importCollectionsText(text,name)))};
+ const take=files=>{const m=document.getElementById('collectionsImportMsg');if(m){m.textContent='Reading '+files.length+' file(s)…';m.dataset.reading='1'}[...files].forEach(f=>readGameFile(f,(text,name)=>importCollectionsText(text,name,true)))};
  if(drop){
   drop.addEventListener('dragover',e=>{e.preventDefault();drop.style.borderColor='var(--gold)'});
   drop.addEventListener('dragleave',()=>drop.style.borderColor='');
