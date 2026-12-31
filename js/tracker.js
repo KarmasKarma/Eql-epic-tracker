@@ -24,7 +24,7 @@ let mode='both'; // One combined checklist (pre-Kunark era is over); any stored 
 let view=location.hash==='#zones'?'zone':'epic', selZone='', selClasses=new Set();
 let dropClass='',dropZone='';
 const EPICS=DATA.epics.filter(e=>e.class && e.class!=='Class');
-const ITEMS=DATA.items, INCLUDED=ITEMS.filter(i=>!i.excluded), EXCLUDED=ITEMS.filter(i=>i.excluded);
+const ITEMS=DATA.items, INCLUDED=ITEMS.filter(i=>!i.excluded);
 const epicOf={}; EPICS.forEach(e=>epicOf[e.class]=e);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function save(){localStorage.setItem(LS,JSON.stringify(have));localStorage.setItem(LS_STEPS,JSON.stringify(stepsDone));localStorage.setItem('eql-epic-mode',mode)}
@@ -35,7 +35,7 @@ function toggleItem(id,need){const it=ITEMS.find(x=>x.id===id);setHave(id,need,g
 function itemRow(it,showClass,hl){
  const hv=getHave(it),done=hv>=it.need;
  const ctl=it.need>1?`<span class="stepper"><button onclick="setHave(${it.id},${it.need},${hv-1})">−</button><b>${hv}/${it.need}</b><button onclick="setHave(${it.id},${it.need},${hv+1})">+</button></span>`:`<input type="checkbox" class="check" ${done?'checked':''} onchange="toggleItem(${it.id},${it.need})">`;
- return `<tr class="${done?'done':''}${hl?' curstep':''}"><td>${ctl}</td><td class="iname"><b>${esc(it.item)}</b>${showClass?`<br><span class="badge">${esc(it.class)} — ${esc(epicOf[it.class]?epicOf[it.class].className:'')}</span>`:''}${it.use?`<br><small style="color:var(--muted)">${esc(it.use)}</small>`:''}</td><td>${it.zone==='Various'?'Various zones':esc(it.zone)}</td><td>${esc(it.npc||'')}</td><td>${esc(it.method||'')}${it.waypoint?wayChip(it.waypoint):''}</td><td>${esc(it.evidence||'')}${it.source?`<br><a href="${esc(it.source)}" target="_blank" rel="noopener">source</a>`:''}</td></tr>`}
+ return `<tr class="${done?'done':''}${hl?' curstep':''}"><td>${ctl}</td><td class="iname"><b>${esc(it.item)}</b>${showClass?`<br><span class="badge">${esc(it.class)} — ${esc(epicOf[it.class]?epicOf[it.class].className:'')}</span>`:''}${it.use?`<br><small style="color:var(--muted)">${esc(it.use)}</small>`:''}</td><td>${it.zone==='Various'?'Various zones':esc(it.zone)}</td><td>${esc(it.npc||'')}<br><small style="color:var(--muted)">${esc(it.zone==='Various'?'Various zones':it.zone)}${it.waypoint?wayChip(it.waypoint):''}</small></td><td>${esc(it.method||'')}${it.waypoint?wayChip(it.waypoint):''}</td><td>${esc(it.evidence||'')}${it.source?`<br><a href="${esc(it.source)}" target="_blank" rel="noopener">source</a>`:''}</td></tr>`}
 const THEAD=`<div class="tablewrap"><table><thead><tr><th>Have</th><th>Item</th><th>Zone</th><th>Source / NPC</th><th>Method</th><th>Evidence — how we know</th></tr></thead><tbody>`;
 function render(){
  pubRenderCards(EPICS, e=>epicProgress(e.class,modeItems()), selClasses, view);
@@ -57,7 +57,7 @@ function render(){
  // chips
  document.getElementById('chips').innerHTML=EPICS.map(e=>`<button class="chip ${selClasses.has(e.class)?'active':''}" onclick="toggleClass('${e.class}')">${e.class} — ${esc(e.className)}</button>`).join('');
  document.getElementById('chips').style.display=view==='progress'?'none':'';
- renderEpics(items,q); renderZones(items,q); renderDrops(items,q); renderSteps(q); renderProgress(q); renderRoute(); renderLuclin();
+ renderEpics(items,q); renderZones(items,q); renderDrops(items,q); renderSteps(q); renderProgress(q); renderRoute();
 }
 function setDropClass(c){dropClass=c;dropZone='';render()}
 function setDropZone(z){dropZone=z;dropClass='';render()}
@@ -101,10 +101,11 @@ function renderZones(items,q){
  if(selZone){const rows=byZone[selZone].filter(i=>matches(i,q)&&( !selClasses.size||selClasses.has(i.class)));
   html+=`<div class="card"><h3>${selZone==='Various'?'Various zones':esc(selZone)} — keep list</h3>${THEAD}${rows.map(it=>itemRow(it,true)).join('')}</tbody></table></div></div>`}
  document.getElementById('viewZone').innerHTML=html}
+function npcLoc(s){const z=(typeof STEP_ZONES!=='undefined'&&STEP_ZONES[s.class+'-'+s.step])||'';const wp=(typeof STEP_WAYPOINTS!=='undefined'&&STEP_WAYPOINTS[s.class+'-'+s.step])||'';const m=wp?null:(s.caution||'').match(/\/way\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)/);const w=wp?wayChip(wp):(m?wayChip(m[1]+', '+m[2]):'');return z||w?`<br><small style="color:var(--muted)">${esc(z)}${w}</small>`:''}
 function renderSteps(q){
  let html='<p class="sub">Full quest step sequences from the EQL wiki walkthroughs. Beastlord steps come from live-EQ sources and are marked EQL-unverified. Always check the linked guide if a step doesn\'t match in game.</p>';
  EPICS.forEach(e=>{if(selClasses.size&&!selClasses.has(e.class))return;const steps=(DATA.steps||[]).filter(s=>s.class===e.class);if(!steps.length)return;
-  html+=`<details class="stepbox"><summary>${esc(e.className)} (${e.class}) — ${esc(e.reward)} · ${steps.length} step(s)</summary><div class="tablewrap"><table><thead><tr><th>#</th><th>Action</th><th>Hand in</th><th>NPC</th><th>Receive</th><th>Caution</th></tr></thead><tbody>${steps.map(s=>`<tr><td>${s.step}</td><td>${esc(s.action)}</td><td>${esc(s.handIn)}</td><td>${esc(s.npc)}</td><td>${esc(s.receive)}</td><td>${esc(s.caution||'')}${s.source?` <a href="${esc(s.source)}" target="_blank" rel="noopener">source</a>`:''}</td></tr>`).join('')}</tbody></table></div></details>`});
+  html+=`<details class="stepbox"><summary>${esc(e.className)} (${e.class}) — ${esc(e.reward)} · ${steps.length} step(s)</summary><div class="tablewrap"><table><thead><tr><th>#</th><th>Action</th><th>Hand in</th><th>NPC</th><th>Receive</th><th>Caution</th></tr></thead><tbody>${steps.map(s=>`<tr><td>${s.step}</td><td>${esc(s.action)}</td><td>${esc(s.handIn)}</td><td>${esc(s.npc)}${npcLoc(s)}</td><td>${esc(s.receive)}</td><td>${esc(s.caution||'')}${s.source?` <a href="${esc(s.source)}" target="_blank" rel="noopener">source</a>`:''}</td></tr>`).join('')}</tbody></table></div></details>`});
  document.getElementById('viewSteps').innerHTML=html}
 function stepKey(s){return s.class+'-'+s.step}
 function toggleStep(cls,num){const k=cls+'-'+num;if(stepsDone[k])delete stepsDone[k];else stepsDone[k]=1;progJumpMsg='';save();render()}
@@ -295,7 +296,7 @@ function epicHeaderHtml(e){
 function factionHtml(f){
  const methods=(f.methods||[]).map(m=>`<li>${esc(m.text)}</li>`).join('');
  const notes=(f.notes||[]).map(n=>`<p class="sub" style="margin:6px 0 0">${esc(n)}</p>`).join('');
- return `<div class="factionbox"><div><b><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name)}</a></b> — standing needed: <b>${esc(f.standing)}</b>${f.steps?`<br><span class="sub">Gates: ${esc(f.steps)}</span>`:''}</div><ul>${methods}</ul>${notes}</div>`;
+ return `<div class="factionbox"><div><b>${f.url?`<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name)}</a>`:esc(f.name)}</b> — standing needed: <b>${esc(f.standing)}</b>${f.steps?`<br><span class="sub">Gates: ${esc(f.steps)}</span>`:''}</div>${methods?`<ul>${methods}</ul>`:''}${notes}</div>`;
 }
 function renderProgress(q){
  const ql=(q||'').toLowerCase();
@@ -346,11 +347,9 @@ function renderProgress(q){
   let runs=[];steps.forEach(s=>{const ph=s.phase||'main';const last=runs[runs.length-1];if(last&&last.phase===ph)last.steps.push(s);else runs.push({phase:ph,steps:[s]})});
   runs.forEach((run,ri)=>{
    const label=run.phase==='side'?(ri===0?'🗺️ Side quest — do these first':'🗺️ Side quest'):'⚔️ Main quest';
-   html+=`<h4 style="margin:14px 0 6px">${label}</h4><div class="tablewrap"><table><thead><tr><th>Done</th><th>#</th><th>Action</th><th>Hand in / do</th><th>NPC</th><th>Receive</th><th title="How many times you can do this step with what you have right now. — means no items are needed, or your inventory doesn't say.">Sets</th><th>Note</th></tr></thead><tbody>${run.steps.map(s=>{const k=stepKey(s),isDone=!!stepsDone[k],isCur=!!cur&&s.step===cur.step,sets=stepSets(s);return `<tr class="${isCur?'curstep':''}"><td><input type="checkbox" class="check" ${isDone?'checked':''} onchange="toggleStep('${s.class}',${s.step})"></td><td>${s.step}</td><td>${esc(s.action)}</td><td>${esc(s.handIn||'')}</td><td>${esc(s.npc||'')}</td><td>${esc(s.receive||'')}</td><td class="sets" title="${sets===null?'No items needed for this step, or your inventory does not say.':'You can do this step '+sets+' time(s) with what you have right now.'}">${sets===null?'—':sets}</td><td>${esc(s.caution||'')}${s.source?` <a href="${esc(s.source)}" target="_blank" rel="noopener">source</a>`:''}</td></tr>`}).join('')}</tbody></table></div>`});
+   html+=`<h4 style="margin:14px 0 6px">${label}</h4><div class="tablewrap"><table><thead><tr><th>Done</th><th>#</th><th>Action</th><th>Hand in / do</th><th>NPC</th><th>Receive</th><th title="How many times you can do this step with what you have right now. — means no items are needed, or your inventory doesn't say.">Sets</th><th>Note</th></tr></thead><tbody>${run.steps.map(s=>{const k=stepKey(s),isDone=!!stepsDone[k],isCur=!!cur&&s.step===cur.step,sets=stepSets(s);return `<tr class="${isCur?'curstep':''}"><td><input type="checkbox" class="check" ${isDone?'checked':''} onchange="toggleStep('${s.class}',${s.step})"></td><td>${s.step}</td><td>${esc(s.action)}</td><td>${esc(s.handIn||'')}</td><td>${esc(s.npc||'')}${npcLoc(s)}</td><td>${esc(s.receive||'')}</td><td class="sets" title="${sets===null?'No items needed for this step, or your inventory does not say.':'You can do this step '+sets+' time(s) with what you have right now.'}">${sets===null?'—':sets}</td><td>${esc(s.caution||'')}${s.source?` <a href="${esc(s.source)}" target="_blank" rel="noopener">source</a>`:''}</td></tr>`}).join('')}</tbody></table></div>`});
   html+=`</div>`});
  document.getElementById('viewProgress').innerHTML=html}
-function renderLuclin(){
- document.getElementById('luclin').innerHTML=`<div class="card">${THEAD.replace('Evidence','Why left out')}${EXCLUDED.map(it=>`<tr><td>—</td><td><b>${esc(it.item)}</b><br><span class="badge">${esc(it.class)}</span></td><td>${esc(it.zone)}</td><td>${esc(it.npc||'')}</td><td>${esc(it.method||'')}</td><td>${esc(it.excluded||'Luclin')}</td></tr>`).join('')}</tbody></table></div></div>`}
 function parseInventory(text){return parseInventoryCounts(text)}
 /* Epic achievements (eqldb client data, added Dec 8, 2026): every class
    has "<Class> Epic 1.0" (Shadowknight one word) plus the Collections
@@ -424,7 +423,11 @@ function epicProgress(cls,items){const rows=items.filter(i=>i.class===cls);if(!r
    are pulled into "Before you go". Travel cost = zone lines crossed; an
    enabled port type adds a 1-hop shortcut to any of its destinations.
    Recomputed on every render, so ticking a step re-plans the route. ===== */
-let routePorts='both', routeDoNow=false, routeHideFinished=true;
+let routePorts='both', routeDoNow=false, routeHideFinished=true, routeStartZone='';
+function setRouteStartZone(v){routeStartZone=v;render()}
+function epicIsDone(cls){if(epicAchDone[cls])return true;const req=(DATA.steps||[]).filter(s=>s.class===cls&&!isOptionalStep(s));return req.length>0&&req.every(s=>stepsDone[stepKey(s)])}
+function markEpicDone(cls){(DATA.steps||[]).filter(s=>s.class===cls).forEach(s=>{stepsDone[stepKey(s)]=1});save();render()}
+function unmarkEpicDone(cls){(DATA.steps||[]).filter(s=>s.class===cls).forEach(s=>{delete stepsDone[stepKey(s)]});delete epicAchDone[cls];try{localStorage.setItem(LS_EPIC_ACH,JSON.stringify(epicAchDone))}catch(e){}save();render()}
 function setRoutePorts(v){routePorts=v;render()}
 function setRouteDoNow(v){routeDoNow=!!v;render()}
 function setRouteHideFinished(v){routeHideFinished=!!v;render()}
@@ -504,10 +507,10 @@ function copySay(el){
 function routeStepRow(s){
  const done=!!stepsDone[stepKey(s)];
  const bits=[s.handIn?esc(s.handIn):'',s.npc?'→ '+esc(s.npc):'',s.receive?'⇒ '+esc(s.receive):''].filter(Boolean).join(' ');
- return `<div class="routestep${done?' done':''}"><input type="checkbox" class="check" ${done?'checked':''} onchange="toggleStep('${s.class}',${s.step})"><span class="badge">${s.class} ${s.step}</span> <b>${esc(s.action)}</b> ${bits} ${sayChips(s)}${s.caution?`<br><small style="color:var(--muted)">${esc(s.caution)}</small>`:''}</div>`;
+ return `<div class="routestep${done?' done':''}"><input type="checkbox" class="check" ${done?'checked':''} onchange="toggleStep('${s.class}',${s.step})"><span class="badge">${s.class} ${s.step}</span> <b>${esc(s.action)}</b> ${bits} ${sayChips(s)}${s.npc?npcLoc(s):''}${s.caution?`<br><small style="color:var(--muted)">${esc(s.caution)}</small>`:''}</div>`;
 }
 function computeRoute(){
- const classes=selClasses.size?[...selClasses]:EPICS.map(e=>e.class);
+ const classes=(selClasses.size?[...selClasses]:EPICS.map(e=>e.class)).filter(c=>!epicIsDone(c));
  const all=(DATA.steps||[]).filter(s=>classes.includes(s.class));
  const optional=all.filter(isOptionalStep);
  let required=all.filter(s=>!isOptionalStep(s));
@@ -520,7 +523,7 @@ function computeRoute(){
  const rest=pool.filter(s=>prereq[stepKey(s)].length>0);
  // Before you go: ANY TIME steps grouped by zone, Anywhere first, then nearest-neighbor chain.
  const beforeGroups={};anyTime.forEach(s=>{(beforeGroups[stepZone(s)]=beforeGroups[stepZone(s)]||[]).push(s)});
- const before=[];let curZone=null;
+ const before=[];let curZone=routeStartZone||null;
  const beforeZones=Object.keys(beforeGroups);
  if(beforeGroups['Anywhere']){before.push({zone:'Anywhere',steps:beforeGroups['Anywhere'],travel:null});delete beforeGroups['Anywhere']}
  while(Object.keys(beforeGroups).length){
@@ -580,7 +583,13 @@ function renderRoute(){
  const el=document.getElementById('viewRoute');if(!el)return;
  const r=computeRoute();
  const sel=(v,label)=>`<option value="${v}"${routePorts===v?' selected':''}>${label}</option>`;
- let html=`<p class="sub">Least-travel order for the epics you've picked above (none picked = all 16). Optional steps stay off the route. Tick a step and the route re-plans itself.</p>
+ const zones=[...new Set(Object.values(typeof STEP_ZONES!=='undefined'?STEP_ZONES:{}))].filter(z=>z&&z!=='Anywhere').sort();
+ const doneEpics=EPICS.filter(e=>epicIsDone(e.class));
+ let html=`<p class="sub"><strong>Start in ${routeStartZone?esc(routeStartZone):'any zone'} and go</strong> — least-travel order for the epics you've picked above (none picked = all 16). Optional steps stay off the route. Tick a step and the route re-plans itself. A finished epic drops off the list entirely.</p>
+ <div class="routecontrols"><label><strong>Start in:</strong> <select onchange="setRouteStartZone(this.value)"><option value="">Anywhere (cheapest first)</option>${zones.map(z=>`<option value="${esc(z)}"${routeStartZone===z?' selected':''}>${esc(z)}</option>`).join('')}</select></label>
+ <label><strong>Mark epic done:</strong> <select id="routeDoneSel">${EPICS.filter(e=>!epicIsDone(e.class)).map(e=>`<option value="${e.class}">${esc(e.className)} (${e.class})</option>`).join('')}</select> <button onclick="markEpicDone(document.getElementById('routeDoneSel').value)">Done — remove from list</button></label>
+ ${doneEpics.length?`<span>Done, not listed: ${doneEpics.map(e=>`${esc(e.className)} <button onclick="unmarkEpicDone('${e.class}')">undo</button>`).join(' · ')}</span>`:''}
+ </div>
  <div class="routecontrols">
  <label><strong>Ports I can use:</strong> <select onchange="setRoutePorts(this.value)">${sel('both','Druid + Wizard')}${sel('druid','Druid only')}${sel('wizard','Wizard only')}${sel('none','No ports — run it all')}</select></label>
  <label><input type="checkbox" ${routeDoNow?'checked':''} onchange="setRouteDoNow(this.checked)"> Only steps I can do now</label>
