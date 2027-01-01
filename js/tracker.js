@@ -209,23 +209,64 @@ function stepSets(s){
  }
  return m===Infinity?null:m;
 }
+/* Item-name variants for matching inventory names to step text: fold
+   apostrophes (normName), drop a leading article, drop "the" mid-name
+   ("Orb of Triumvirate" vs "Orb of the Triumvirate"), singularize a
+   trailing s ("Shards of Broken Glass" vs "Shard of Broken Glass"). */
+function itemNameKeys(name){
+ const base=normName(String(name||'').replace(/\([^)]*\)/g,' ').replace(/\s+x\d+\s*$/i,'').replace(/\s+x~?\d+.*$/i,''));
+ const keys=new Set();
+ if(!base)return keys;
+ const variants=[base,base.replace(/^(a|an|the) /,''),base.replace(/ the /g,' '),base.replace(/^(a|an|the) /,'').replace(/ the /g,' ')];
+ variants.forEach(v=>{keys.add(v);if(v.endsWith('s'))keys.add(v.slice(0,-1))});
+ return keys;
+}
+function namesMatch(a,b){
+ const ka=itemNameKeys(a);
+ for(const k of itemNameKeys(b))if(ka.has(k))return true;
+ return false;
+}
+/* Item names a step gives you: full receive text plus its +/, parts,
+   minus spawn/faction/teleport non-items. */
+function receiveParts(s){
+ const raw=String(s.receive||'').trim();
+ if(!raw)return[];
+ const parts=[raw,...raw.split(/\+|,/).map(p=>p.trim())];
+ return parts.filter(p=>p&&!/spawns?$|spawns and attacks|faction|teleport|experience/i.test(p)&&!isNonItem(p));
+}
+function handInParts(s){
+ const raw=String(s.handIn||'').trim();
+ if(!raw)return[];
+ const parts=[raw,...raw.split(/\+/).map(p=>p.trim()),...parseHandIn(raw).map(p=>p.name)];
+ return parts.filter(p=>p&&!isNonItem(p));
+}
+/* Steps in this epic that produce `name`. A step that hands the item in
+   and gets it straight back (returned amulet/seal/sack) is not a true
+   producer when another producer exists. */
+function producerSteps(cls,name){
+ const all=(DATA.steps||[]).filter(s=>s.class===cls&&receiveParts(s).some(p=>namesMatch(p,name)));
+ const fresh=all.filter(s=>!handInParts(s).some(p=>namesMatch(p,name)));
+ return (fresh.length?fresh:all).sort((a,b)=>a.step-b.step);
+}
 /* Steps genuinely required to get the item produced by stepNum: the step
-   itself, plus (recursively) the latest earlier step that produces each
-   hand-in item, and the latest earlier step that SPAWNS the step's NPC
-   (its receive/caution says the NPC spawns). Steps listed before it that
+   itself, plus (recursively) the step that produces each hand-in item,
+   and the latest earlier step that SPAWNS the step's NPC (its
+   receive/caution says the NPC spawns). Producer choice: latest earlier
+   non-optional producer; only if every producer is optional, the
+   earliest optional one (looting the Robe of the Lost Circle must not
+   drag in the whole optional sash chain). Steps listed before it that
    aren't required are NOT included. */
 function prereqSteps(cls,stepNum){
- const idx=buildProgIdx();
  const byNum={};(DATA.steps||[]).forEach(s=>{if(s.class===cls)byNum[s.step]=s});
  const seen=new Set();
  (function walk(n){
   if(seen.has(n))return;const s=byNum[n];if(!s)return;
   seen.add(n);
-  parseHandIn(s.handIn||'').forEach(p=>{
-   if(isNonItem(p.name))return;
-   const prod=idx.recv[cls+'|'+pnorm(p.name)]||[];
-   const prev=prod.filter(x=>x<n).pop();
-   if(prev)walk(prev);
+  handInParts(s).forEach(pname=>{
+   const prod=producerSteps(cls,pname).filter(t=>t.step<n);
+   if(!prod.length)return;
+   const req=prod.filter(t=>!isOptionalStep(t));
+   walk(req.length?req[req.length-1].step:prod[0].step);
   });
   // NPC spawn link: who spawns the mob/NPC this step acts on?
   const npc=pnorm(s.npc||'');
@@ -387,17 +428,69 @@ function importGameText(text,filename){
  if(kind==='inventory')return applyInventory(text);
  document.getElementById('invMsg').textContent='⚠️ Could not tell what that file is. Import the file from /outputfile inventory or /outputfile achievements.';
 }
+/* ===== Inventory import ticks steps (Dec 31, 2026 — Billy: route
+   checkboxes didn't update). Rules, eqlegendstools-style but conservative:
+   - Holding an item ticks the earliest step in an epic that produces it
+     (loot/forage/turn-in receive), plus that step's prerequisite chain
+     (prereqSteps) — parts already handed in or combined count as done.
+     Earliest producer, not latest: returned/reissued items (Braided
+     Grass Amulet, Official Seal, Enchanter's Sack, Ornate Sea Shell)
+     only prove the first time you got one.
+   - A held hand-in item therefore ticks its producer step, never the
+     hand-in step itself — still holding it means not handed in yet.
+   - Gather items lootable early tick only their own loot step (they
+     have no prerequisites to recurse into).
+   - The name must be specific to an epic's data (checklist row, step
+     receive, or step hand-in). Generic world items below never tick
+     anything, even if an epic uses them — a Diamond in your bags does
+     not prove the Warrior buy step. Specific items shared by two
+     epics (the DRU/RNG shared chain, Red Dragon Scales) tick in each,
+     same as checklist counts already apply to each; untick by hand if
+     it was only for one.
+   - Holding a finished epic reward ticks every step of that epic.
+   - Ticks only ever add: re-importing a snapshot replaces item counts
+     (Dec 6 rule) but never un-ticks a step. */
+const GENERIC_INV_ITEMS=new Set(['diamond','jacinth','black sapphire','ruby','star ruby','sapphire','emerald','fire opal','opal','pearl','bottle','bottles of milk','water flask','silk swatch','bone chips','snake fang','fire beetle eye','rat ears','snake scales','broom','shovel','platinum','gold']);
+function tickStepsFromInventory(counts){
+ let ticked=0;
+ const tick=(cls,num)=>{const k=cls+'-'+num;if(!stepsDone[k]){stepsDone[k]=1;ticked++}};
+ const tickChain=(cls,num)=>prereqSteps(cls,num).forEach(n=>tick(cls,n));
+ Object.keys(counts).forEach(k=>{
+  if(!(counts[k]>0))return;
+  if(GENERIC_INV_ITEMS.has(k))return;
+  // Finished epic in bags: whole epic done.
+  EPICS.forEach(e=>{
+   String(e.reward||'').split(/&|\+/).forEach(r=>{
+    if(namesMatch(r,k))(DATA.steps||[]).filter(s=>s.class===e.class).forEach(s=>tick(s.class,s.step));
+   });
+  });
+  EPICS.forEach(e=>{
+   const cls=e.class;
+   const specific=INCLUDED.some(i=>i.class===cls&&namesMatch(i.item,k))
+    ||(DATA.steps||[]).some(s=>s.class===cls&&(receiveParts(s).some(p=>namesMatch(p,k))||handInParts(s).some(p=>namesMatch(p,k))));
+   if(!specific)return;
+   const prod=producerSteps(cls,k);
+   if(prod.length)tickChain(cls,prod[0].step);
+   /* No producer step (checklist drop with no loot step in the data,
+      e.g. Decayed armor): holding it ticks nothing — the hand-in step
+      it feeds is NOT ticked, the item is still in your bags. */
+  });
+ });
+ return ticked;
+}
 function applyInventory(text){
  const{counts,lines}=parseInventory(text); let rows=0,distinct=0;
  /* A re-imported inventory is the full truth: clear every previous item
     count and the old inventory snapshot first, so items missing from the
     new file stop counting (and stop inflating the Sets column). Step ticks are quest
-    progress, not inventory, so they are left alone. */
+    progress, not inventory, so they are left alone — import only adds. */
  if(Object.keys(counts).length){have={};inventoryCounts=counts;saveInventory()}
  Object.keys(counts).forEach(k=>{const matchesRows=INCLUDED.filter(i=>normName(i.item)===k);if(matchesRows.length)distinct++;
   matchesRows.forEach(it=>{const v=Math.min(it.need,counts[k]);if(v>(have[it.id]||0)){have[it.id]=v;rows++}})});
+ const stepsTicked=Object.keys(counts).length?tickStepsFromInventory(counts):0;
  save();render();
- document.getElementById('invMsg').textContent=distinct?`✅ Inventory imported: previous counts cleared — this file is now the full record. ${distinct} item name(s) matched, ${rows} checklist row(s) set. Items not in this file were cleared. Note: if the same item is needed by two epics, your count was applied to each.`:`⚠️ No items matched. Read ${lines} line(s) — check this is an EQL /outputfile inventory file. ${Object.keys(counts).length?"Previous item counts were cleared by this inventory import.":"Nothing was cleared."}`}
+ const stepMsg=stepsTicked?` ${stepsTicked} quest step(s) ticked from items you hold (producer steps + what they took; hand-in steps stay unticked while you still hold the item).`:(distinct?' No quest steps were ticked — the matched items have no producer step to tick, or their steps were already ticked.':'');
+ document.getElementById('invMsg').textContent=distinct?`✅ Inventory imported: previous counts cleared — this file is now the full record. ${distinct} item name(s) matched, ${rows} checklist row(s) set.${stepMsg} Items not in this file were cleared. Note: if the same item is needed by two epics, your count was applied to each.`:`⚠️ No items matched. Read ${lines} line(s) — check this is an EQL /outputfile inventory file.${stepMsg} ${Object.keys(counts).length?"Previous item counts were cleared by this inventory import.":"Nothing was cleared."}`}
 function importPaste(){const t=document.getElementById('invPaste').value;if(t.trim())importGameText(t,'')}
 const drop=document.getElementById('drop');
 drop.addEventListener('dragover',e=>{e.preventDefault();drop.style.borderColor='var(--gold)'});
@@ -436,12 +529,10 @@ function stepZone(s){return (typeof STEP_ZONES!=='undefined'&&STEP_ZONES[s.class
 /* Direct prerequisites of a step: latest earlier producer of each hand-in
    item + the step that spawns its NPC. Optional prerequisites don't gate. */
 function directPrereqs(s){
- const idx=buildProgIdx(), out=new Set();
- parseHandIn(s.handIn||'').forEach(p=>{
-  if(isNonItem(p.name))return;
-  const prod=idx.recv[s.class+'|'+pnorm(p.name)]||[];
-  const prev=prod.filter(x=>x<s.step).pop();
-  if(prev)out.add(s.class+'-'+prev);
+ const out=new Set();
+ handInParts(s).forEach(pname=>{
+  const prod=producerSteps(s.class,pname).filter(t=>t.step<s.step&&!isOptionalStep(t));
+  if(prod.length)out.add(s.class+'-'+prod[prod.length-1].step);
  });
  const npc=pnorm(s.npc||'');
  if(npc){
